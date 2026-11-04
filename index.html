@@ -51,7 +51,7 @@
     .scan-area { display: grid; grid-template-columns: 1fr auto; gap: 8px; margin-bottom: 12px; }
     .scan-input { font-size: 20px!important; font-weight: 800; padding: 10px; width: 100%; border: 2px solid #3b82f6; border-radius: 10px; }
     
-    input[type=text], input[type=number], input[type=email], input[type=password], input[type=file], select { width: 100%; padding: 10px; border: 1px solid #cbd5e1; border-radius: 8px; }
+    input[type=text], input[type=number], input[type=email], input[type=password], input[type=file], select, textarea { width: 100%; padding: 10px; border: 1px solid #cbd5e1; border-radius: 8px; }
     button { border: 0; border-radius: 8px; padding: 10px 16px; font-weight: bold; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
     button:disabled { opacity: 0.5; cursor: not-allowed; }
     .btn-primary { background: var(--primary); color: white; }
@@ -82,6 +82,12 @@
     .lookup-sku-code { font-size: 28px; font-weight: 900; color: #0f172a; margin: 8px 0; word-break: break-all; }
     .lookup-sku-name { font-size: 22px; font-weight: 800; color: var(--blue); margin-bottom: 12px; word-break: break-all; }
     .lookup-shelf-info { font-size: 15px; color: #475569; font-weight: bold; display: inline-block; background: #ffffff; padding: 6px 16px; border-radius: 20px; border: 1px solid #cbd5e1; }
+
+    /* 扫描文本生成区专属样式 */
+    .scan-text-output-box {
+      background: #fdf4ff; border: 2px solid #c084fc; border-radius: 12px; padding: 14px; margin-top: 16px; margin-bottom: 16px;
+    }
+    .scan-text-output-title { font-size: 14px; color: #7e22ce; font-weight: bold; margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center; }
 
     table { width: 100%; border-collapse: collapse; font-size: 13px; margin-top: 8px; }
     th, td { border-bottom: 1px solid var(--line); padding: 10px; text-align: left; }
@@ -433,15 +439,15 @@
     </div>
   </div>
 
-  <!-- STEP 6: 扫码即查 SKU 名称 (新增功能页面) -->
+  <!-- STEP 6: 扫码即查 SKU 名称与生成英文逗号分隔文本 (功能增强) -->
   <div id="step6" class="card hidden">
     <div class="title">
-      <span>步骤六：SKU 扫码速查商品名称</span>
+      <span>步骤六：SKU 扫码查名与文字拼接导出</span>
       <label style="font-size:13px; font-weight:normal; cursor:pointer; color:var(--blue);">
         <input type="checkbox" id="lookupSpeechToggle" checked> 扫码后自动语音播报商品名
       </label>
     </div>
-    <p style="font-size: 13px; color: var(--muted);">扫描或输入 SKU 条码，页面将自动检索并放大显示对应的商品名称及货架位置信息。</p>
+    <p style="font-size: 13px; color: var(--muted);">扫描或输入 SKU 条码，系统将检索显示商品名称，并**自动生成以半角英文逗号 (,) 分隔的商品名称拼接文本**。</p>
 
     <div class="scan-area">
       <input type="text" id="lookupScanInput" class="scan-input" placeholder="请扫描或输入 SKU 条码..." autocomplete="off">
@@ -454,6 +460,18 @@
       <div id="lookupSkuCode" class="lookup-sku-code">----</div>
       <div id="lookupSkuName" class="lookup-sku-name">等待扫描商品 SKU 条形码...</div>
       <div id="lookupShelfInfo" class="lookup-shelf-info">关联货架位：--</div>
+    </div>
+
+    <!-- ⚡ 新增功能：自动拼接英文逗号分隔文本框 -->
+    <div class="scan-text-output-box">
+      <div class="scan-text-output-title">
+        <span>📝 扫描结果拼接文本（英文逗号 `,` 分隔）：</span>
+        <div>
+          <button class="btn-blue" style="padding:4px 10px; font-size:12px;" onclick="copyScannedText()">📋 复制文本</button>
+          <button class="btn-red" style="padding:4px 10px; font-size:12px;" onclick="clearScannedText()">清空已生成文本</button>
+        </div>
+      </div>
+      <textarea id="scannedTextOutput" rows="3" readonly placeholder="扫描商品后，这里将自动追加生成对应的商品名称，每个结果之间用英文逗号 (,) 隔开..." style="font-size:14px; color:#3b0764; background:white; font-family: monospace; font-weight: bold;"></textarea>
     </div>
 
     <!-- 最近查询历史记录 -->
@@ -525,8 +543,9 @@ let recentRecCode = null;
 let tempSkuList = []; 
 let html5QrcodeScanner = null;
 
-// 查询步骤 6 的历史记录
+// 查询步骤 6 的历史记录与扫描文字数组
 let lookupHistory = [];
+let scannedTextArray = [];
 
 auth.onAuthStateChanged(user => {
   if (user) {
@@ -1537,7 +1556,7 @@ async function exportShelfMapExcel() {
   showMsg("货架绑定表导出成功！", "ok");
 }
 
-// STEP 6: SKU 扫码速查名称模块逻辑
+// STEP 6: SKU 扫码速查名称与文本拼接生成逻辑 (改进版)
 function handleLookupScan() {
   const input = document.getElementById('lookupScanInput');
   const code = input.value.trim();
@@ -1573,12 +1592,12 @@ function handleLookupScan() {
     }
   } else {
     isFound = false;
-    skuName = "⚠️ 基础库未匹配到此 SKU 名称";
-    nameEl.textContent = skuName;
+    skuName = `（未匹配SKU:${code}）`;
+    nameEl.textContent = "⚠️ 基础库未匹配到此 SKU 名称";
     nameEl.style.color = "var(--red)";
     card.className = "lookup-card-box not-found";
     playAudioNotice('bad');
-    showMsg(`基础库未未查到 SKU [${code}] 的名称`, 'bad');
+    showMsg(`基础库未查到 SKU [${code}] 的名称`, 'bad');
 
     if (document.getElementById('lookupSpeechToggle').checked) {
       speakText("未查到商品");
@@ -1586,6 +1605,10 @@ function handleLookupScan() {
   }
 
   shelfEl.textContent = `关联货架位：${shelves}`;
+
+  // 追加生成英文半角逗号分隔的文本串
+  scannedTextArray.push(skuName);
+  updateScannedTextOutput();
 
   // 写入历史记录
   lookupHistory.unshift({
@@ -1602,6 +1625,34 @@ function handleLookupScan() {
 document.getElementById('lookupScanInput').addEventListener('keydown', e => {
   if (e.key === 'Enter') { e.preventDefault(); handleLookupScan(); }
 });
+
+// 更新文本框（强制使用英文半角逗号 `,` 分隔）
+function updateScannedTextOutput() {
+  const textOutput = document.getElementById('scannedTextOutput');
+  textOutput.value = scannedTextArray.join(',');
+}
+
+// 复制生成的内容
+function copyScannedText() {
+  const textOutput = document.getElementById('scannedTextOutput');
+  if (!textOutput.value) {
+    showMsg('暂无可复制的文本内容！', 'warn');
+    return;
+  }
+  textOutput.select();
+  navigator.clipboard.writeText(textOutput.value).then(() => {
+    showMsg('✅ 英文逗号分隔的文本已成功复制到剪贴板！', 'ok');
+  }).catch(() => {
+    showMsg('复制失败，请手动选择复制', 'bad');
+  });
+}
+
+// 清空文本
+function clearScannedText() {
+  scannedTextArray = [];
+  updateScannedTextOutput();
+  showMsg('已清空扫描文本', 'warn');
+}
 
 function renderLookupHistory() {
   const tbody = document.getElementById('lookupHistoryTable');
