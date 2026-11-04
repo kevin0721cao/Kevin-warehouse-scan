@@ -447,7 +447,7 @@
         <input type="checkbox" id="lookupSpeechToggle" checked> 扫码后自动语音播报商品名
       </label>
     </div>
-    <p style="font-size: 13px; color: var(--muted);">扫描或输入 SKU 条码，系统将自动拼接扫描结果。<b>如查到商品名则使用商品名，未查到则直接使用原始扫描条码</b>，每个扫描结果之间严格以半角英文逗号（`,`）分隔。</p>
+    <p style="font-size: 13px; color: var(--muted);">扫描或输入 SKU 条码，系统将实时拼接扫描结果。<b>查到商品名则使用名称，未查到则直接使用扫描条码</b>，每个结果之间以英文半角逗号（`,`）隔开。</p>
 
     <div class="scan-area">
       <input type="text" id="lookupScanInput" class="scan-input" placeholder="请扫描或输入 SKU 条码..." autocomplete="off">
@@ -471,7 +471,7 @@
           <button class="btn-red" style="padding:4px 10px; font-size:12px;" onclick="clearScannedText()">清空文本</button>
         </div>
       </div>
-      <textarea id="scannedTextOutput" rows="3" readonly placeholder="连续扫描商品后，这里将自动用英文逗号 (,) 隔开追加每个扫描结果（查到了显示商品名，未查到直接显示条码）..." style="font-size:14px; color:#3b0764; background:white; font-family: monospace; font-weight: bold;"></textarea>
+      <textarea id="scannedTextOutput" rows="3" readonly placeholder="连续扫描商品后，这里将实时用英文逗号 (,) 隔开追加每个扫描结果..." style="font-size:14px; color:#3b0764; background:white; font-family: monospace; font-weight: bold;"></textarea>
     </div>
 
     <!-- 最近查询历史记录 -->
@@ -1556,7 +1556,7 @@ async function exportShelfMapExcel() {
   showMsg("货架绑定表导出成功！", "ok");
 }
 
-// STEP 6: SKU 扫码速查名称与文本拼接导出 (更新未匹配直接拼接条码逻辑)
+// STEP 6: SKU 扫码速查名称与文本拼接导出 (修复实时生成)
 function handleLookupScan() {
   const input = document.getElementById('lookupScanInput');
   const code = input.value.trim();
@@ -1611,11 +1611,12 @@ function handleLookupScan() {
 
   shelfEl.textContent = `关联货架位：${shelves}`;
 
-  // 追加扫描结果到拼接数组中
+  // 1. 追加扫描结果到拼接数组中
   scannedTextArray.push(textToAdd);
+  // 2. 实时刷新到下方的文本框内
   updateScannedTextOutput();
 
-  // 写入历史记录
+  // 3. 写入历史记录表格
   lookupHistory.unshift({
     time: new Date().toLocaleTimeString(),
     code,
@@ -1631,7 +1632,7 @@ document.getElementById('lookupScanInput').addEventListener('keydown', e => {
   if (e.key === 'Enter') { e.preventDefault(); handleLookupScan(); }
 });
 
-// 更新文本框（使用英文半角逗号 `,` 拼接）
+// 核心更新函数：使用英文半角逗号 `,` 拼接
 function updateScannedTextOutput() {
   const textOutput = document.getElementById('scannedTextOutput');
   textOutput.value = scannedTextArray.join(',');
