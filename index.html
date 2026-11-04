@@ -439,7 +439,7 @@
     </div>
   </div>
 
-  <!-- STEP 6: 扫码即查 SKU 名称与生成英文逗号分隔文本 (功能增强) -->
+  <!-- STEP 6: 扫码查名与英文逗号分隔拼接文本导出 -->
   <div id="step6" class="card hidden">
     <div class="title">
       <span>步骤六：SKU 扫码查名与文字拼接导出</span>
@@ -447,7 +447,7 @@
         <input type="checkbox" id="lookupSpeechToggle" checked> 扫码后自动语音播报商品名
       </label>
     </div>
-    <p style="font-size: 13px; color: var(--muted);">扫描或输入 SKU 条码，系统将检索显示商品名称，并**自动生成以半角英文逗号 (,) 分隔的商品名称拼接文本**。</p>
+    <p style="font-size: 13px; color: var(--muted);">扫描或输入 SKU 条码，系统将自动拼接扫描结果。<b>如查到商品名则使用商品名，未查到则直接使用原始扫描条码</b>，每个扫描结果之间严格以半角英文逗号（`,`）分隔。</p>
 
     <div class="scan-area">
       <input type="text" id="lookupScanInput" class="scan-input" placeholder="请扫描或输入 SKU 条码..." autocomplete="off">
@@ -462,16 +462,16 @@
       <div id="lookupShelfInfo" class="lookup-shelf-info">关联货架位：--</div>
     </div>
 
-    <!-- ⚡ 新增功能：自动拼接英文逗号分隔文本框 -->
+    <!-- ⚡ 自动拼接文本框 (支持已查到与未查到的混拼) -->
     <div class="scan-text-output-box">
       <div class="scan-text-output-title">
         <span>📝 扫描结果拼接文本（英文逗号 `,` 分隔）：</span>
         <div>
           <button class="btn-blue" style="padding:4px 10px; font-size:12px;" onclick="copyScannedText()">📋 复制文本</button>
-          <button class="btn-red" style="padding:4px 10px; font-size:12px;" onclick="clearScannedText()">清空已生成文本</button>
+          <button class="btn-red" style="padding:4px 10px; font-size:12px;" onclick="clearScannedText()">清空文本</button>
         </div>
       </div>
-      <textarea id="scannedTextOutput" rows="3" readonly placeholder="扫描商品后，这里将自动追加生成对应的商品名称，每个结果之间用英文逗号 (,) 隔开..." style="font-size:14px; color:#3b0764; background:white; font-family: monospace; font-weight: bold;"></textarea>
+      <textarea id="scannedTextOutput" rows="3" readonly placeholder="连续扫描商品后，这里将自动用英文逗号 (,) 隔开追加每个扫描结果（查到了显示商品名，未查到直接显示条码）..." style="font-size:14px; color:#3b0764; background:white; font-family: monospace; font-weight: bold;"></textarea>
     </div>
 
     <!-- 最近查询历史记录 -->
@@ -1556,7 +1556,7 @@ async function exportShelfMapExcel() {
   showMsg("货架绑定表导出成功！", "ok");
 }
 
-// STEP 6: SKU 扫码速查名称与文本拼接生成逻辑 (改进版)
+// STEP 6: SKU 扫码速查名称与文本拼接导出 (更新未匹配直接拼接条码逻辑)
 function handleLookupScan() {
   const input = document.getElementById('lookupScanInput');
   const code = input.value.trim();
@@ -1576,11 +1576,14 @@ function handleLookupScan() {
   codeEl.textContent = code;
 
   let isFound = false;
-  let skuName = '';
+  let textToAdd = '';
+  let displayHistoryName = '';
 
   if (master) {
     isFound = true;
-    skuName = master.name;
+    textToAdd = master.name;
+    displayHistoryName = master.name;
+
     nameEl.textContent = master.name;
     nameEl.style.color = "var(--green)";
     card.className = "lookup-card-box found";
@@ -1592,12 +1595,14 @@ function handleLookupScan() {
     }
   } else {
     isFound = false;
-    skuName = `（未匹配SKU:${code}）`;
+    textToAdd = code; // 未查到商品时，直接使用原始扫描条码/SKU
+    displayHistoryName = "⚠️ 基础库未匹配（直接生成条码）";
+
     nameEl.textContent = "⚠️ 基础库未匹配到此 SKU 名称";
     nameEl.style.color = "var(--red)";
     card.className = "lookup-card-box not-found";
     playAudioNotice('bad');
-    showMsg(`基础库未查到 SKU [${code}] 的名称`, 'bad');
+    showMsg(`未查到商品名，已自动生成条码 [${code}] 至拼接文本`, 'warn');
 
     if (document.getElementById('lookupSpeechToggle').checked) {
       speakText("未查到商品");
@@ -1606,15 +1611,15 @@ function handleLookupScan() {
 
   shelfEl.textContent = `关联货架位：${shelves}`;
 
-  // 追加生成英文半角逗号分隔的文本串
-  scannedTextArray.push(skuName);
+  // 追加扫描结果到拼接数组中
+  scannedTextArray.push(textToAdd);
   updateScannedTextOutput();
 
   // 写入历史记录
   lookupHistory.unshift({
     time: new Date().toLocaleTimeString(),
     code,
-    name: skuName,
+    name: displayHistoryName,
     shelves,
     found: isFound
   });
@@ -1626,7 +1631,7 @@ document.getElementById('lookupScanInput').addEventListener('keydown', e => {
   if (e.key === 'Enter') { e.preventDefault(); handleLookupScan(); }
 });
 
-// 更新文本框（强制使用英文半角逗号 `,` 分隔）
+// 更新文本框（使用英文半角逗号 `,` 拼接）
 function updateScannedTextOutput() {
   const textOutput = document.getElementById('scannedTextOutput');
   textOutput.value = scannedTextArray.join(',');
@@ -1641,7 +1646,7 @@ function copyScannedText() {
   }
   textOutput.select();
   navigator.clipboard.writeText(textOutput.value).then(() => {
-    showMsg('✅ 英文逗号分隔的文本已成功复制到剪贴板！', 'ok');
+    showMsg('✅ 拼接文本已成功复制到剪贴板！', 'ok');
   }).catch(() => {
     showMsg('复制失败，请手动选择复制', 'bad');
   });
@@ -1651,7 +1656,7 @@ function copyScannedText() {
 function clearScannedText() {
   scannedTextArray = [];
   updateScannedTextOutput();
-  showMsg('已清空扫描文本', 'warn');
+  showMsg('已清空扫描拼接文本', 'warn');
 }
 
 function renderLookupHistory() {
@@ -1668,7 +1673,7 @@ function renderLookupHistory() {
       <td>${item.name}</td>
       <td>${item.shelves}</td>
       <td>
-        ${item.found ? '<span class="badge badge-green">存在</span>' : '<span class="badge badge-red">未找到</span>'}
+        ${item.found ? '<span class="badge badge-green">存在</span>' : '<span class="badge badge-warn">未找到(输出条码)</span>'}
       </td>
     </tr>
   `).join('');
