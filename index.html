@@ -41,9 +41,10 @@
     .db-status.offline { background: #991b1b; color: #fca5a5; }
 
     .card { background: var(--card); border-radius: 14px; padding: 16px; margin-bottom: 12px; box-shadow: 0 1px 3px rgba(0,0,0,0.06); }
-    .title { font-weight: 800; font-size: 16px; margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center; }
+    .title { font-weight: 800; font-size: 16px; margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; }
     
-    .step-tabs { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; margin-bottom: 12px; }
+    /* 适配 7 个 Tab */
+    .step-tabs { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; margin-bottom: 12px; }
     .tab-btn { border: none; padding: 10px 4px; border-radius: 10px; background: #e5e7eb; font-weight: bold; cursor: pointer; color: var(--muted); text-align: center; font-size: 12px; }
     .tab-btn.active { background: var(--blue); color: white; }
 
@@ -129,20 +130,93 @@
     .print-label .sku-name { font-size: 13px; color: #374151; margin-bottom: 8px; word-break: break-all; max-height: 38px; overflow: hidden; }
     .print-label svg { width: 100%!important; height: 90px!important; }
 
+    /* Step 7: 汉印 60mm x 40mm 专属热敏标签样式 */
+    .hprt-label-60x40 {
+      width: 60mm;
+      height: 40mm;
+      background: #ffffff;
+      border: 1px solid #111827;
+      border-radius: 4px;
+      padding: 2mm 2.5mm;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      align-items: center;
+      text-align: center;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.08);
+      overflow: hidden;
+    }
+    .hprt-label-60x40 .hprt-name {
+      font-size: 11px;
+      font-weight: 800;
+      color: #000000;
+      line-height: 1.2;
+      max-height: 9mm;
+      width: 100%;
+      overflow: hidden;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      word-break: break-all;
+    }
+    .hprt-label-60x40 svg {
+      width: 54mm !important;
+      height: 19mm !important;
+      display: block;
+    }
+    .hprt-label-60x40 .hprt-code {
+      font-size: 12px;
+      font-weight: 900;
+      font-family: monospace;
+      color: #000000;
+      letter-spacing: 0.5px;
+      line-height: 1.1;
+      width: 100%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
     .hidden { display: none !important; }
     .import-box { background: #f8fafc; border: 1px dashed #cbd5e1; padding: 12px; border-radius: 10px; margin-bottom: 12px; }
-    @media(max-width: 640px) { .grid2, .stats-bar { grid-template-columns: 1fr 1fr; } .step-tabs { grid-template-columns: repeat(3, 1fr); } }
+    @media(max-width: 768px) { .grid2, .stats-bar { grid-template-columns: 1fr 1fr; } .step-tabs { grid-template-columns: repeat(3, 1fr); } }
 
+    /* 打印模式：支持常规放大标签与 60x40 汉印热敏标签双模式切换 */
     @media print {
       body * { visibility: hidden; }
-      #printableArea, #printableArea * { visibility: visible; }
-      #printableArea { position: absolute; left: 0; top: 0; width: 100%; margin: 0; padding: 4mm; box-shadow: none; border: none; }
-      .print-label { width: 100%!important; border: none!important; padding: 0!important; }
-      @page { margin: 0; size: auto; }
+      
+      /* 模式 A: 第 4 步常规标签 */
+      body.print-mode-step4 #printableArea,
+      body.print-mode-step4 #printableArea * { visibility: visible; }
+      body.print-mode-step4 #printableArea { position: fixed; left: 0; top: 0; width: 100%; margin: 0; padding: 4mm; box-shadow: none; border: none; }
+      body.print-mode-step4 .print-label { width: 100%!important; border: none!important; padding: 0!important; }
+
+      /* 模式 B: 第 7 步汉印 60x40mm 热敏纸精准输出 */
+      body.print-mode-step7 #hprtPrintableArea,
+      body.print-mode-step7 #hprtPrintableArea * { visibility: visible; }
+      body.print-mode-step7 #hprtPrintableArea {
+        position: fixed;
+        left: 0;
+        top: 0;
+        width: 60mm !important;
+        height: 40mm !important;
+        margin: 0 !important;
+        padding: 1.5mm 2mm !important;
+        border: none !important;
+        border-radius: 0 !important;
+        box-shadow: none !important;
+        page-break-after: avoid;
+        break-after: avoid;
+      }
+
+      @page {
+        size: 60mm 40mm;
+        margin: 0;
+      }
     }
   </style>
 </head>
-<body>
+<body class="print-mode-step7">
 
 <!-- 登录模态弹窗 -->
 <div id="authModal" class="modal-overlay">
@@ -167,7 +241,7 @@
   <div class="header">
     <div>
       <h1>店铺出入库盘点系统 (超级管理员版)</h1>
-      <p>基础SKU库 ➔ 国内发货清单 ➔ 海外收货盘点 ➔ 便携标签打印 ➔ 货架绑定 ➔ 扫码查名</p>
+      <p>基础SKU库 ➔ 国内发货 ➔ 海外收货 ➔ 大标签打印 ➔ 货架绑定 ➔ 扫码查名 ➔ 60×40标签即扫即打</p>
     </div>
     <div class="user-box">
       <span id="dbStatusTag" class="db-status">连接检查中...</span>
@@ -197,6 +271,7 @@
     <button class="tab-btn" id="tab4" onclick="switchStep(4)">4. 便携大标签打印 🖨️</button>
     <button class="tab-btn" id="tab5" onclick="switchStep(5)">5. 货架位绑定 📦</button>
     <button class="tab-btn" id="tab6" onclick="switchStep(6)">6. 扫码查SKU名称 🔍</button>
+    <button class="tab-btn" id="tab7" onclick="switchStep(7)">7. 60×40标签即扫即打 🏷️</button>
   </div>
 
   <!-- STEP 1: SKU基础库导入 -->
@@ -248,7 +323,7 @@
       <div class="stat-card"><b id="shipTotalQty">0</b><span>发货总件数</span></div>
     </div>
 
-    <!-- ⚡ 最近扫描商品调整区（专针对整托盘/连扫修改数量） -->
+    <!-- ⚡ 最近扫描商品调整区 -->
     <div id="shipRecentBox" class="recent-scan-box hidden">
       <div class="recent-scan-title">⚡ 刚刚扫描的商品（无需键盘，点按钮即可快速整托加减）：</div>
       <div class="recent-scan-info">
@@ -462,7 +537,7 @@
       <div id="lookupShelfInfo" class="lookup-shelf-info">关联货架位：--</div>
     </div>
 
-    <!-- ⚡ 自动拼接文本框 (支持已查到与未查到的混拼) -->
+    <!-- 自动拼接文本框 -->
     <div class="scan-text-output-box">
       <div class="scan-text-output-title">
         <span>📝 扫描结果拼接文本（英文逗号 `,` 分隔）：</span>
@@ -486,6 +561,77 @@
         </thead>
         <tbody id="lookupHistoryTable">
           <tr><td colspan="5" style="text-align:center; color:var(--muted);">暂无查询记录</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- STEP 7: 新增 60x40 汉印便携热敏打印机专属扫码直打页面 -->
+  <div id="step7" class="card hidden">
+    <div class="title">
+      <span>步骤七：扫码直接打印 60×40 标签（汉印便携打印机专用）</span>
+      <div style="display:flex; align-items:center; gap:12px;">
+        <span class="badge badge-blue" id="hprtMatchCount">当前匹配库：0 条</span>
+        <label style="font-size:13px; font-weight:normal; cursor:pointer; color:var(--green); font-weight:bold;">
+          <input type="checkbox" id="hprtAutoPrintToggle" checked> 扫码后自动弹出打印
+        </label>
+      </div>
+    </div>
+
+    <!-- 快捷上传数字条码与商品名称匹配表 -->
+    <div class="import-box">
+      <div style="font-weight: bold; font-size: 13px; margin-bottom: 6px; color: var(--blue);">
+        📂 上传数字条码与商品名称匹配表格（自动与步骤一 SKU 库互通）：
+      </div>
+      <div class="grid2">
+        <input type="file" id="hprtExcelFile" accept=".xlsx,.xls,.csv">
+        <div style="display:flex; gap:8px;">
+          <button class="btn-blue" style="flex:1;" onclick="importHprtExcel()">导入并更新匹配表</button>
+          <button class="btn-green" onclick="manualSaveMasterSku()">💾 同步云端</button>
+        </div>
+      </div>
+      <p style="font-size: 12px; color: var(--muted); margin: 6px 0 0;">
+        支持 Excel / CSV 文件（自动识别表头：<b>数字条码 / 条形码 / SKU码</b> 与 <b>商品名称</b>）。汉印打印弹窗请在「更多设置」中将纸张设为 <b>60×40mm</b>、边距设为 <b>无</b>。
+      </p>
+    </div>
+
+    <!-- 扫码枪输入区 -->
+    <div class="scan-area">
+      <input type="text" id="hprtScanInput" class="scan-input" placeholder="请将光标置于此处，用扫码枪扫描条形码..." autocomplete="off">
+      <button class="btn-blue" onclick="handleHprtScan()">生成并打印</button>
+    </div>
+
+    <!-- 60mm x 40mm 1:1 实时标签预览区 -->
+    <div class="print-card-box" style="background:#f1f5f9;">
+      <div style="font-size:12px; color:var(--muted); margin-bottom:10px; font-weight:bold;">
+        📐 汉印便携热敏纸 1:1 预览（60mm × 40mm）
+      </div>
+
+      <!-- 打印锁定容器 -->
+      <div id="hprtPrintableArea" class="hprt-label-60x40">
+        <div id="hprtLabelName" class="hprt-name">等待扫描条形码...</div>
+        <svg id="hprtBarcodeCanvas"></svg>
+        <div id="hprtLabelCode" class="hprt-code">----</div>
+      </div>
+
+      <div style="margin-top: 16px; display:flex; gap:10px; flex-wrap:wrap; justify-content:center;">
+        <button class="btn-green" style="padding:10px 24px; font-size:15px;" onclick="triggerHprtPrint()">🖨️ 立即打印 60×40 标签</button>
+        <button class="btn-gray" style="padding:10px 16px; font-size:13px;" onclick="focusHprtInput()">🎯 重新锁定扫码框</button>
+      </div>
+    </div>
+
+    <!-- 最近打印记录 -->
+    <div class="title" style="margin-top: 20px;">
+      <span>🖨️ 本次打印历史记录</span>
+      <button class="btn-gray" style="padding: 4px 10px; font-size: 12px;" onclick="clearHprtHistory()">清空记录</button>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>时间</th><th>数字条码</th><th>匹配商品名称</th><th>操作</th></tr>
+        </thead>
+        <tbody id="hprtHistoryTable">
+          <tr><td colspan="4" style="text-align:center; color:var(--muted);">暂无打印记录</td></tr>
         </tbody>
       </table>
     </div>
@@ -536,7 +682,7 @@ let appData = {
   shelfMapping: {} 
 };
 
-// 记录最近扫描的 SKU 代码，用于顶部的快捷调整
+// 记录最近扫描的 SKU 代码
 let recentShipCode = null;
 let recentRecCode = null;
 
@@ -546,6 +692,9 @@ let html5QrcodeScanner = null;
 // 查询步骤 6 的历史记录与扫描文字数组
 let lookupHistory = [];
 let scannedTextArray = [];
+
+// 步骤 7 的打印历史记录
+let hprtPrintHistory = [];
 
 auth.onAuthStateChanged(user => {
   if (user) {
@@ -736,7 +885,7 @@ function playAudioNotice(type = 'ok') {
 }
 
 function switchStep(step) {
-  [1, 2, 3, 4, 5, 6].forEach(i => {
+  [1, 2, 3, 4, 5, 6, 7].forEach(i => {
     document.getElementById(`step${i}`).classList.toggle('hidden', i !== step);
     document.getElementById(`tab${i}`).classList.toggle('active', i === step);
   });
@@ -747,16 +896,20 @@ function switchStep(step) {
 
   if(step === 2) setTimeout(() => document.getElementById('shipScanInput').focus(), 100);
   if(step === 3 && appData.activeShipmentId) setTimeout(() => document.getElementById('receiveScanInput').focus(), 100);
-  if(step === 4) setTimeout(() => document.getElementById('printScanInput').focus(), 100);
+  if(step === 4) {
+    document.body.className = 'print-mode-step4';
+    setTimeout(() => document.getElementById('printScanInput').focus(), 100);
+  }
   if(step === 5) setTimeout(() => document.getElementById('shelfScanInput').focus(), 100);
   if(step === 6) setTimeout(() => document.getElementById('lookupScanInput').focus(), 100);
+  if(step === 7) {
+    document.body.className = 'print-mode-step7';
+    setTimeout(() => document.getElementById('hprtScanInput').focus(), 100);
+  }
 }
 
-// SKU 基础库解析
-document.getElementById('skuMasterFile').addEventListener('change', function(e) {
-  const file = e.target.files[0];
-  if (!file) return;
-
+// 通用 Excel 解析函数（供步骤 1 和步骤 7 复用）
+function parseSkuExcelFile(file, onSuccess) {
   const reader = new FileReader();
   reader.onload = function(evt) {
     try {
@@ -770,15 +923,21 @@ document.getElementById('skuMasterFile').addEventListener('change', function(e) 
         const keys = Object.keys(row);
         let name = '', code = '';
 
-        const nameKey = keys.find(k => /商品名称|名称/i.test(k));
+        const nameKey = keys.find(k => /商品名称|名称|品名|Name|Title/i.test(k));
         if (nameKey) name = String(row[nameKey]).trim();
 
-        const codeKey = keys.find(k => /SKU码|SKU编号|SKU|Barcode|条形码|条码|编码|Code/i.test(k));
+        const codeKey = keys.find(k => /SKU码|SKU编号|SKU|Barcode|数字条码|条形码|条码|编码|Code/i.test(k));
         if (codeKey) code = String(row[codeKey]).trim();
 
+        // 若表头不标准，智能提取数字/字母条码与文本名称
         if (!code) {
-          const possibleCodes = Object.values(row).map(v => String(v).trim()).filter(v => /^[A-Za-z0-9_-]{4,30}$/.test(v));
-          if (possibleCodes.length > 0) code = possibleCodes[0];
+          const vals = Object.values(row).map(v => String(v).trim()).filter(Boolean);
+          const possibleCode = vals.find(v => /^[A-Za-z0-9_-]{3,40}$/.test(v));
+          if (possibleCode) code = possibleCode;
+          if (!name && vals.length >= 2) {
+            const possibleName = vals.find(v => v !== code);
+            if (possibleName) name = possibleName;
+          }
         }
 
         if (!name) name = code;
@@ -795,18 +954,31 @@ document.getElementById('skuMasterFile').addEventListener('change', function(e) 
       });
 
       renderMasterSku();
-      showMsg(`文件解析完成！读取到 ${count} 个 SKU，请点击右侧【💾 保存/同步商品库至云端】按钮更新云端！`, 'warn');
+      if (onSuccess) onSuccess(count);
     } catch(err) {
       showMsg('解析文件失败，请确保格式正确！', 'bad');
     }
   };
   reader.readAsArrayBuffer(file);
+}
+
+// SKU 基础库解析
+document.getElementById('skuMasterFile').addEventListener('change', function(e) {
+  const file = e.target.files[0];
+  if (!file) return;
+  parseSkuExcelFile(file, (count) => {
+    showMsg(`文件解析完成！读取到 ${count} 个 SKU，请点击右侧【💾 保存/同步商品库至云端】按钮更新云端！`, 'warn');
+  });
 });
 
 function renderMasterSku() {
-  document.getElementById('masterSkuCount').textContent = `已导入 ${appData.masterSkuList.length} 个 SKU`;
+  const total = appData.masterSkuList.length;
+  document.getElementById('masterSkuCount').textContent = `已导入 ${total} 个 SKU`;
+  const hprtBadge = document.getElementById('hprtMatchCount');
+  if (hprtBadge) hprtBadge.textContent = `当前匹配库：${total} 条`;
+
   const tbody = document.getElementById('masterSkuTable');
-  if (appData.masterSkuList.length === 0) {
+  if (total === 0) {
     tbody.innerHTML = `<tr><td colspan="3" style="text-align:center; color:var(--muted);">暂无商品数据，请先上传店铺 SKU 基础库</td></tr>`;
     return;
   }
@@ -875,7 +1047,7 @@ function importShipmentExcel() {
   reader.readAsArrayBuffer(file);
 }
 
-// 扫描一次自动+1，并刷新快捷修改大卡片
+// 扫描一次自动+1
 function handleShipScan() {
   const input = document.getElementById('shipScanInput');
   const code = input.value.trim();
@@ -902,7 +1074,6 @@ document.getElementById('shipScanInput').addEventListener('keydown', e => {
   if (e.key === 'Enter') { e.preventDefault(); handleShipScan(); }
 });
 
-// 快捷调整（按 +1 / -1 / +10 / +50 按钮）
 function adjustRecentQty(type, delta) {
   const code = type === 'ship' ? recentShipCode : recentRecCode;
   if (!code) return;
@@ -932,7 +1103,6 @@ function adjustRecentQty(type, delta) {
   playAudioNotice('ok');
 }
 
-// 输入框直接设定最终数量
 function setRecentQtyDirect(type, val) {
   const code = type === 'ship' ? recentShipCode : recentRecCode;
   if (!code) return;
@@ -955,7 +1125,6 @@ function setRecentQtyDirect(type, val) {
   }
 }
 
-// 刷新顶部“最近扫描”快捷卡片 UI
 function updateRecentBox(type, code) {
   const box = document.getElementById(`${type}RecentBox`);
   const skuEl = document.getElementById(`${type}RecentSku`);
@@ -1126,7 +1295,6 @@ function startReceiving() {
   setTimeout(() => document.getElementById('receiveScanInput').focus(), 100);
 }
 
-// 海外收货扫码：自动+1，并刷新快捷调节框
 function handleReceiveScan() {
   const input = document.getElementById('receiveScanInput');
   const code = input.value.trim();
@@ -1328,6 +1496,7 @@ function triggerPrint() {
     showMsg('没有可打印的标签，请先扫码！', 'warn');
     return;
   }
+  document.body.className = 'print-mode-step4';
   window.print();
 }
 
@@ -1556,7 +1725,7 @@ async function exportShelfMapExcel() {
   showMsg("货架绑定表导出成功！", "ok");
 }
 
-// STEP 6: SKU 扫码速查名称与文本拼接导出 (修复实时生成)
+// STEP 6: SKU 扫码速查名称与文本拼接导出
 function handleLookupScan() {
   const input = document.getElementById('lookupScanInput');
   const code = input.value.trim();
@@ -1595,7 +1764,7 @@ function handleLookupScan() {
     }
   } else {
     isFound = false;
-    textToAdd = code; // 未查到商品时，直接使用原始扫描条码/SKU
+    textToAdd = code;
     displayHistoryName = "⚠️ 基础库未匹配（直接生成条码）";
 
     nameEl.textContent = "⚠️ 基础库未匹配到此 SKU 名称";
@@ -1611,12 +1780,9 @@ function handleLookupScan() {
 
   shelfEl.textContent = `关联货架位：${shelves}`;
 
-  // 1. 追加扫描结果到拼接数组中
   scannedTextArray.push(textToAdd);
-  // 2. 实时刷新到下方的文本框内
   updateScannedTextOutput();
 
-  // 3. 写入历史记录表格
   lookupHistory.unshift({
     time: new Date().toLocaleTimeString(),
     code,
@@ -1632,13 +1798,11 @@ document.getElementById('lookupScanInput').addEventListener('keydown', e => {
   if (e.key === 'Enter') { e.preventDefault(); handleLookupScan(); }
 });
 
-// 核心更新函数：使用英文半角逗号 `,` 拼接
 function updateScannedTextOutput() {
   const textOutput = document.getElementById('scannedTextOutput');
   textOutput.value = scannedTextArray.join(',');
 }
 
-// 复制生成的内容
 function copyScannedText() {
   const textOutput = document.getElementById('scannedTextOutput');
   if (!textOutput.value) {
@@ -1653,7 +1817,6 @@ function copyScannedText() {
   });
 }
 
-// 清空文本
 function clearScannedText() {
   scannedTextArray = [];
   updateScannedTextOutput();
@@ -1683,6 +1846,127 @@ function renderLookupHistory() {
 function clearLookupHistory() {
   lookupHistory = [];
   renderLookupHistory();
+}
+
+// ==========================================
+// STEP 7: 汉印 60x40 便携标签即扫即打专属逻辑
+// ==========================================
+function importHprtExcel() {
+  const fileInput = document.getElementById('hprtExcelFile');
+  const file = fileInput.files[0];
+  if (!file) {
+    showMsg('请先选择包含条码和商品名称的 Excel 文件！', 'bad');
+    return;
+  }
+
+  parseSkuExcelFile(file, (count) => {
+    showMsg(`✅ 成功导入 ${count} 条条码匹配数据！现在可以直接用扫码枪扫描打印。`, 'ok');
+    playAudioNotice('ok');
+    focusHprtInput();
+  });
+}
+
+function focusHprtInput() {
+  const input = document.getElementById('hprtScanInput');
+  if (input) input.focus();
+}
+
+function handleHprtScan(manualCode = null) {
+  const input = document.getElementById('hprtScanInput');
+  const code = manualCode !== null ? manualCode : input.value.trim();
+  if (manualCode === null) {
+    input.value = '';
+    input.focus();
+  }
+
+  if (!code) return;
+
+  const master = appData.masterSkuList.find(x => x.code === code);
+  const name = master ? master.name : '未匹配商品名称';
+
+  document.getElementById('hprtLabelName').textContent = name;
+  document.getElementById('hprtLabelCode').textContent = code;
+
+  try {
+    JsBarcode("#hprtBarcodeCanvas", code, {
+      format: "CODE128",
+      displayValue: false,
+      margin: 0,
+      width: 2,
+      height: 55
+    });
+
+    if (master) {
+      playAudioNotice('ok');
+      showMsg(`已匹配 [${name}]，正在准备 60×40 标签`, 'ok');
+    } else {
+      playAudioNotice('bad');
+      showMsg(`⚠️ 未在匹配表中找到 [${code}] 的商品名称，已生成条码标签`, 'warn');
+    }
+
+    // 记录本次打印历史
+    hprtPrintHistory.unshift({
+      time: new Date().toLocaleTimeString(),
+      code,
+      name,
+      matched: !!master
+    });
+    renderHprtHistory();
+
+    if (document.getElementById('hprtAutoPrintToggle').checked) {
+      setTimeout(() => triggerHprtPrint(), 220);
+    }
+  } catch (err) {
+    showMsg('条形码生成失败，请检查扫描内容是否包含不支持的特殊字符', 'bad');
+    playAudioNotice('bad');
+  }
+}
+
+document.getElementById('hprtScanInput').addEventListener('keydown', e => {
+  if (e.key === 'Enter') {
+    e.preventDefault();
+    handleHprtScan();
+  }
+});
+
+function triggerHprtPrint() {
+  const code = document.getElementById('hprtLabelCode').textContent;
+  if (!code || code === '----') {
+    showMsg('请先用扫码枪扫描条形码！', 'warn');
+    focusHprtInput();
+    return;
+  }
+  document.body.className = 'print-mode-step7';
+  window.print();
+  setTimeout(() => focusHprtInput(), 300);
+}
+
+function renderHprtHistory() {
+  const tbody = document.getElementById('hprtHistoryTable');
+  if (hprtPrintHistory.length === 0) {
+    tbody.innerHTML = `<tr><td colspan="4" style="text-align:center; color:var(--muted);">暂无打印记录</td></tr>`;
+    return;
+  }
+
+  tbody.innerHTML = hprtPrintHistory.map(item => `
+    <tr>
+      <td style="color:var(--muted);">${item.time}</td>
+      <td><b>${item.code}</b></td>
+      <td>${item.matched ? item.name : `<span style="color:var(--warn);">${item.name}</span>`}</td>
+      <td>
+        <button class="btn-blue" style="padding:3px 10px; font-size:12px;" onclick="reprintHprtItem('${item.code.replace(/'/g, "\\'")}')">🖨️ 补打</button>
+      </td>
+    </tr>
+  `).join('');
+}
+
+function reprintHprtItem(code) {
+  handleHprtScan(code);
+}
+
+function clearHprtHistory() {
+  hprtPrintHistory = [];
+  renderHprtHistory();
 }
 </script>
 </body>
