@@ -677,6 +677,7 @@ let allUsersMap = {};
 let appData = {
   masterSkuList: [],
   currentShipment: {},
+  currentShipmentOrder: [],
   shipmentHistory: [],
   activeShipmentId: null,
   shelfMapping: {} 
@@ -776,11 +777,12 @@ function bindDataListener(uid) {
     if (val) {
       appData.masterSkuList = val.masterSkuList || [];
       appData.currentShipment = val.currentShipment || {};
+      appData.currentShipmentOrder = val.currentShipmentOrder || Object.keys(appData.currentShipment);
       appData.shipmentHistory = val.shipmentHistory || [];
       appData.activeShipmentId = val.activeShipmentId || null;
       appData.shelfMapping = val.shelfMapping || {};
     } else {
-      appData = { masterSkuList: [], currentShipment: {}, shipmentHistory: [], activeShipmentId: null, shelfMapping: {} };
+      appData = { masterSkuList: [], currentShipment: {}, currentShipmentOrder: [], shipmentHistory: [], activeShipmentId: null, shelfMapping: {} };
     }
     renderMasterSku();
     renderShipTable();
@@ -1001,7 +1003,28 @@ function clearMasterSku() {
   }
 }
 
-// 导入国内发货单
+// 辅助函数：获取当前发货清单严格按录入/Excel顺序排列的 SKU 列表
+function getOrderedCurrentShipCodes() {
+  const items = appData.currentShipment || {};
+  const order = Array.isArray(appData.currentShipmentOrder) ? appData.currentShipmentOrder : [];
+  const seen = new Set();
+  const result = [];
+  order.forEach(code => {
+    if (Object.prototype.hasOwnProperty.call(items, code) && !seen.has(code)) {
+      seen.add(code);
+      result.push(code);
+    }
+  });
+  Object.keys(items).forEach(code => {
+    if (!seen.has(code)) {
+      seen.add(code);
+      result.push(code);
+    }
+  });
+  return result;
+}
+
+// 导入国内发货单（严格保留 Excel 原始行顺序）
 function importShipmentExcel() {
   const fileInput = document.getElementById('shipExcelImport');
   const file = fileInput.files[0];
@@ -1018,6 +1041,10 @@ function importShipmentExcel() {
       const firstSheet = workbook.Sheets[workbook.SheetNames[0]];
       const json = XLSX.utils.sheet_to_json(firstSheet, { defval: '' });
 
+      if (!Array.isArray(appData.currentShipmentOrder)) {
+        appData.currentShipmentOrder = Object.keys(appData.currentShipment || {});
+      }
+
       let count = 0;
       json.forEach(row => {
         const keys = Object.keys(row);
@@ -1032,6 +1059,9 @@ function importShipmentExcel() {
         }
 
         if (code) {
+          if (!appData.currentShipmentOrder.includes(code)) {
+            appData.currentShipmentOrder.push(code);
+          }
           appData.currentShipment[code] = (appData.currentShipment[code] || 0) + qty;
           count++;
         }
@@ -1039,7 +1069,7 @@ function importShipmentExcel() {
 
       saveData();
       renderShipTable();
-      showMsg(`成功从国内发货单中导入 ${count} 种 SKU！`, 'ok');
+      showMsg(`成功从国内发货单中按原顺序导入 ${count} 行记录（共 ${getOrderedCurrentShipCodes().length} 种 SKU）！`, 'ok');
     } catch(err) {
       showMsg('解析国内发货单失败，请确保格式正确！', 'bad');
     }
@@ -1055,6 +1085,12 @@ function handleShipScan() {
 
   if (!code) return;
 
+  if (!Array.isArray(appData.currentShipmentOrder)) {
+    appData.currentShipmentOrder = Object.keys(appData.currentShipment || {});
+  }
+  if (!appData.currentShipmentOrder.includes(code)) {
+    appData.currentShipmentOrder.push(code);
+  }
   appData.currentShipment[code] = (appData.currentShipment[code] || 0) + 1;
   recentShipCode = code;
 
@@ -1081,8 +1117,14 @@ function adjustRecentQty(type, delta) {
   if (type === 'ship') {
     const curr = appData.currentShipment[code] || 0;
     const next = curr + delta;
-    if (next <= 0) delete appData.currentShipment[code];
-    else appData.currentShipment[code] = next;
+    if (next <= 0) {
+      delete appData.currentShipment[code];
+      if (Array.isArray(appData.currentShipmentOrder)) {
+        appData.currentShipmentOrder = appData.currentShipmentOrder.filter(c => c !== code);
+      }
+    } else {
+      appData.currentShipment[code] = next;
+    }
     saveData();
     renderShipTable();
     updateRecentBox('ship', code);
@@ -1109,8 +1151,14 @@ function setRecentQtyDirect(type, val) {
 
   const num = parseInt(val);
   if (type === 'ship') {
-    if (isNaN(num) || num <= 0) delete appData.currentShipment[code];
-    else appData.currentShipment[code] = num;
+    if (isNaN(num) || num <= 0) {
+      delete appData.currentShipment[code];
+      if (Array.isArray(appData.currentShipmentOrder)) {
+        appData.currentShipmentOrder = appData.currentShipmentOrder.filter(c => c !== code);
+      }
+    } else {
+      appData.currentShipment[code] = num;
+    }
     saveData();
     renderShipTable();
     updateRecentBox('ship', code);
@@ -1158,6 +1206,9 @@ function updateShipQty(code, qty) {
   const num = parseInt(qty);
   if (isNaN(num) || num <= 0) {
     delete appData.currentShipment[code];
+    if (Array.isArray(appData.currentShipmentOrder)) {
+      appData.currentShipmentOrder = appData.currentShipmentOrder.filter(c => c !== code);
+    }
   } else {
     appData.currentShipment[code] = num;
   }
@@ -1168,6 +1219,9 @@ function updateShipQty(code, qty) {
 
 function removeShipItem(code) {
   delete appData.currentShipment[code];
+  if (Array.isArray(appData.currentShipmentOrder)) {
+    appData.currentShipmentOrder = appData.currentShipmentOrder.filter(c => c !== code);
+  }
   if (recentShipCode === code) recentShipCode = null;
   saveData();
   renderShipTable();
@@ -1177,6 +1231,7 @@ function removeShipItem(code) {
 function clearShipList() {
   if (confirm('确定要重置发货列表吗？')) {
     appData.currentShipment = {};
+    appData.currentShipmentOrder = [];
     recentShipCode = null;
     saveData();
     renderShipTable();
@@ -1186,7 +1241,7 @@ function clearShipList() {
 
 function renderShipTable() {
   const tbody = document.getElementById('shipTable');
-  const codes = Object.keys(appData.currentShipment || {});
+  const codes = getOrderedCurrentShipCodes();
   
   let totalQty = 0;
   codes.forEach(c => totalQty += appData.currentShipment[c]);
@@ -1217,7 +1272,7 @@ function renderShipTable() {
 }
 
 function submitShipment() {
-  const codes = Object.keys(appData.currentShipment || {});
+  const codes = getOrderedCurrentShipCodes();
   if (codes.length === 0) {
     showMsg('发货列表为空，请先导入或添加发货商品！', 'bad');
     return;
@@ -1228,12 +1283,15 @@ function submitShipment() {
     id: shipId,
     time: new Date().toLocaleString(),
     items: { ...appData.currentShipment },
+    itemOrder: [...codes],
     receiveItems: {},
+    receiveOrder: [],
     status: 'shipped'
   };
 
   appData.shipmentHistory.unshift(newShipment);
   appData.currentShipment = {};
+  appData.currentShipmentOrder = [];
   recentShipCode = null;
   saveData();
 
@@ -1295,6 +1353,51 @@ function startReceiving() {
   setTimeout(() => document.getElementById('receiveScanInput').focus(), 100);
 }
 
+// 辅助函数：严格按国内发货单原始顺序排列 SKU，清单外商品统一放在最后
+function getOrderedShipmentAllCodes(shipment) {
+  const plannedItems = shipment.items || {};
+  const receivedItems = shipment.receiveItems || {};
+  const planOrder = Array.isArray(shipment.itemOrder) && shipment.itemOrder.length > 0
+    ? shipment.itemOrder
+    : Object.keys(plannedItems);
+  const recOrder = Array.isArray(shipment.receiveOrder) && shipment.receiveOrder.length > 0
+    ? shipment.receiveOrder
+    : Object.keys(receivedItems);
+
+  const seen = new Set();
+  const orderedCodes = [];
+
+  // 1. 严格按国内发货单原始先后顺序排列
+  planOrder.forEach(code => {
+    if (Object.prototype.hasOwnProperty.call(plannedItems, code) && !seen.has(code)) {
+      seen.add(code);
+      orderedCodes.push(code);
+    }
+  });
+  Object.keys(plannedItems).forEach(code => {
+    if (!seen.has(code)) {
+      seen.add(code);
+      orderedCodes.push(code);
+    }
+  });
+
+  // 2. 不在国内发货单内的多余扫码商品，按扫描先后顺序追加在末尾
+  recOrder.forEach(code => {
+    if (Object.prototype.hasOwnProperty.call(receivedItems, code) && !seen.has(code)) {
+      seen.add(code);
+      orderedCodes.push(code);
+    }
+  });
+  Object.keys(receivedItems).forEach(code => {
+    if (!seen.has(code)) {
+      seen.add(code);
+      orderedCodes.push(code);
+    }
+  });
+
+  return orderedCodes;
+}
+
 function handleReceiveScan() {
   const input = document.getElementById('receiveScanInput');
   const code = input.value.trim();
@@ -1306,6 +1409,13 @@ function handleReceiveScan() {
   if (!shipment) return;
 
   if (!shipment.receiveItems) shipment.receiveItems = {};
+  if (!Array.isArray(shipment.receiveOrder)) {
+    shipment.receiveOrder = Object.keys(shipment.receiveItems);
+  }
+  if (!shipment.receiveOrder.includes(code)) {
+    shipment.receiveOrder.push(code);
+  }
+
   shipment.receiveItems[code] = (shipment.receiveItems[code] || 0) + 1;
   recentRecCode = code;
 
@@ -1313,13 +1423,15 @@ function handleReceiveScan() {
   renderReceiveTable();
   updateRecentBox('rec', code);
 
-  const isExpected = shipment.items[code] !== undefined;
+  const isExpected = Object.prototype.hasOwnProperty.call(shipment.items || {}, code);
   if (isExpected) {
-    showMsg(`[实收+1] 扫描成功: ${code}`, 'ok');
+    showMsg(`[实收+1] 扫描成功（匹配国内发货单）: ${code}`, 'ok');
     playAudioNotice('ok');
+    speakText('完成');
   } else {
-    showMsg(`[警告] 扫描到国内发货单以外的商品: ${code}`, 'warn');
+    showMsg(`[错误] 扫描到国内发货记录以外的商品: ${code}`, 'bad');
     playAudioNotice('bad');
+    speakText('错误');
   }
 
   input.focus();
@@ -1351,7 +1463,7 @@ function renderReceiveTable() {
   const plannedItems = shipment.items || {};
   const receivedItems = shipment.receiveItems || {};
 
-  const allCodes = Array.from(new Set([...Object.keys(plannedItems), ...Object.keys(receivedItems)]));
+  const allCodes = getOrderedShipmentAllCodes(shipment);
 
   let planSum = 0, recSum = 0, diffSum = 0;
 
@@ -1412,7 +1524,10 @@ async function exportDiffReport() {
 
   const plannedItems = shipment.items || {};
   const receivedItems = shipment.receiveItems || {};
-  const allCodes = Array.from(new Set([...Object.keys(plannedItems), ...Object.keys(receivedItems)]));
+  const allCodes = getOrderedShipmentAllCodes(shipment);
+
+  // 确保长条码列按文本格式导出，避免科学计数法
+  ws.getColumn('code').numFmt = '@';
 
   allCodes.forEach(code => {
     const plan = plannedItems[code] || 0;
