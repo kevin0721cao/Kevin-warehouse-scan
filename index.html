@@ -43,8 +43,8 @@
     .card { background: var(--card); border-radius: 14px; padding: 16px; margin-bottom: 12px; box-shadow: 0 1px 3px rgba(0,0,0,0.06); }
     .title { font-weight: 800; font-size: 16px; margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; }
     
-    /* 适配 7 个 Tab */
-    .step-tabs { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; margin-bottom: 12px; }
+    /* 适配 5 个 Tab */
+    .step-tabs { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; margin-bottom: 12px; }
     .tab-btn { border: none; padding: 10px 4px; border-radius: 10px; background: #e5e7eb; font-weight: bold; cursor: pointer; color: var(--muted); text-align: center; font-size: 12px; }
     .tab-btn.active { background: var(--blue); color: white; }
 
@@ -71,24 +71,6 @@
     .recent-sku-text { font-size: 16px; font-weight: 800; color: #1e293b; }
     .qty-controls { display: flex; align-items: center; gap: 6px; }
     .qty-btn { width: 38px; height: 38px; font-size: 18px; font-weight: bold; padding: 0; border-radius: 8px; }
-
-    /* 扫码速查大卡片专属样式 */
-    .lookup-card-box {
-      background: #f8fafc; border: 2px solid #3b82f6; border-radius: 14px; padding: 24px;
-      text-align: center; margin-bottom: 16px; box-shadow: 0 4px 12px rgba(37, 99, 235, 0.08);
-      transition: all 0.3s ease;
-    }
-    .lookup-card-box.found { background: #f0fdf4; border-color: var(--green); }
-    .lookup-card-box.not-found { background: #fef2f2; border-color: var(--red); }
-    .lookup-sku-code { font-size: 28px; font-weight: 900; color: #0f172a; margin: 8px 0; word-break: break-all; }
-    .lookup-sku-name { font-size: 22px; font-weight: 800; color: var(--blue); margin-bottom: 12px; word-break: break-all; }
-    .lookup-shelf-info { font-size: 15px; color: #475569; font-weight: bold; display: inline-block; background: #ffffff; padding: 6px 16px; border-radius: 20px; border: 1px solid #cbd5e1; }
-
-    /* 扫描文本生成区专属样式 */
-    .scan-text-output-box {
-      background: #fdf4ff; border: 2px solid #c084fc; border-radius: 12px; padding: 14px; margin-top: 16px; margin-bottom: 16px;
-    }
-    .scan-text-output-title { font-size: 14px; color: #7e22ce; font-weight: bold; margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center; }
 
     table { width: 100%; border-collapse: collapse; font-size: 13px; margin-top: 8px; }
     th, td { border-bottom: 1px solid var(--line); padding: 10px; text-align: left; }
@@ -125,12 +107,7 @@
       border: 2px dashed #cbd5e1; border-radius: 12px; padding: 24px; text-align: center;
       background: #fafafa; margin-top: 15px; display: flex; flex-direction: column; align-items: center; justify-content: center;
     }
-    .print-label { background: white; border: 1px solid #000; padding: 12px; width: 320px; box-shadow: 0 4px 6px rgba(0,0,0,0.05); border-radius: 6px; text-align: center; }
-    .print-label .sku-title { font-size: 16px; font-weight: 800; margin-bottom: 4px; word-break: break-all; }
-    .print-label .sku-name { font-size: 13px; color: #374151; margin-bottom: 8px; word-break: break-all; max-height: 38px; overflow: hidden; }
-    .print-label svg { width: 100%!important; height: 90px!important; }
-
-    /* Step 7: 汉印 60mm x 40mm 专属热敏标签样式 */
+    /* Step 5: 汉印 60mm x 40mm 专属热敏标签样式 */
     .hprt-label-60x40 {
       width: 60mm;
       height: 40mm;
@@ -181,20 +158,19 @@
     .import-box { background: #f8fafc; border: 1px dashed #cbd5e1; padding: 12px; border-radius: 10px; margin-bottom: 12px; }
     @media(max-width: 768px) { .grid2, .stats-bar { grid-template-columns: 1fr 1fr; } .step-tabs { grid-template-columns: repeat(3, 1fr); } }
 
-    /* 打印模式：支持常规放大标签与 60x40 汉印热敏标签双模式切换 */
+    .grid3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; }
+    .mini-label { font-size: 12px; font-weight: bold; color: var(--muted); display: block; margin-bottom: 4px; }
+    #shelfPrintArea { display: none; }
+    @media(max-width: 768px) { .grid3 { grid-template-columns: 1fr; } }
+
+    /* 打印模式：60x40 汉印热敏标签（扫码标签 / 货架位标签） */
     @media print {
       body * { visibility: hidden; }
-      
-      /* 模式 A: 第 4 步常规标签 */
-      body.print-mode-step4 #printableArea,
-      body.print-mode-step4 #printableArea * { visibility: visible; }
-      body.print-mode-step4 #printableArea { position: fixed; left: 0; top: 0; width: 100%; margin: 0; padding: 4mm; box-shadow: none; border: none; }
-      body.print-mode-step4 .print-label { width: 100%!important; border: none!important; padding: 0!important; }
 
-      /* 模式 B: 第 7 步汉印 60x40mm 热敏纸精准输出 */
-      body.print-mode-step7 #hprtPrintableArea,
-      body.print-mode-step7 #hprtPrintableArea * { visibility: visible; }
-      body.print-mode-step7 #hprtPrintableArea {
+      /* 模式 A: 第 5 步汉印 60x40mm 热敏纸精准输出 */
+      body.print-mode-hprt #hprtPrintableArea,
+      body.print-mode-hprt #hprtPrintableArea * { visibility: visible; }
+      body.print-mode-hprt #hprtPrintableArea {
         position: fixed;
         left: 0;
         top: 0;
@@ -209,6 +185,16 @@
         break-after: avoid;
       }
 
+      /* 模式 B: 第 4 步货架位标签（可多张，每张一页） */
+      body.print-mode-shelf .app,
+      body.print-mode-shelf #authModal { display: none !important; }
+      body.print-mode-shelf #shelfPrintArea,
+      body.print-mode-shelf #shelfPrintArea * { visibility: visible; }
+      body.print-mode-shelf #shelfPrintArea { display: block !important; position: absolute; left: 0; top: 0; margin: 0; padding: 0; }
+      #shelfPrintArea .shelf-page { width: 60mm; height: 40mm; overflow: hidden; page-break-after: always; break-after: page; }
+      #shelfPrintArea .shelf-page:last-child { page-break-after: auto; break-after: auto; }
+      #shelfPrintArea .shelf-page img { width: 60mm; height: 40mm; display: block; }
+
       @page {
         size: 60mm 40mm;
         margin: 0;
@@ -216,7 +202,7 @@
     }
   </style>
 </head>
-<body class="print-mode-step7">
+<body class="print-mode-hprt">
 
 <!-- 登录模态弹窗 -->
 <div id="authModal" class="modal-overlay">
@@ -241,9 +227,11 @@
   <div class="header">
     <div>
       <h1>店铺出入库盘点系统 (超级管理员版)</h1>
-      <p>基础SKU库 ➔ 国内发货 ➔ 海外收货 ➔ 大标签打印 ➔ 货架绑定 ➔ 扫码查名 ➔ 60×40标签即扫即打</p>
+      <p>基础SKU库 ➔ 国内发货 ➔ 海外收货 ➔ 货架绑定与货架位标签 ➔ 60×40标签即扫即打</p>
     </div>
     <div class="user-box">
+      <span id="btStatus" class="db-status">🖨️ 打印机：未连接</span>
+      <button id="btnConnectBT" class="btn-blue" style="padding: 4px 10px; font-size: 12px;">🔵 连接蓝牙打印机</button>
       <span id="dbStatusTag" class="db-status">连接检查中...</span>
       <span id="userStatusText" style="font-size:13px; color:#e5e7eb;">未登录</span>
       
@@ -268,10 +256,8 @@
     <button class="tab-btn active" id="tab1" onclick="switchStep(1)">1. 店铺 SKU 基础库</button>
     <button class="tab-btn" id="tab2" onclick="switchStep(2)">2. 国内发货(扫码/导入)</button>
     <button class="tab-btn" id="tab3" onclick="switchStep(3)">3. 海外收货盘点</button>
-    <button class="tab-btn" id="tab4" onclick="switchStep(4)">4. 便携大标签打印 🖨️</button>
-    <button class="tab-btn" id="tab5" onclick="switchStep(5)">5. 货架位绑定 📦</button>
-    <button class="tab-btn" id="tab6" onclick="switchStep(6)">6. 扫码查SKU名称 🔍</button>
-    <button class="tab-btn" id="tab7" onclick="switchStep(7)">7. 60×40标签即扫即打 🏷️</button>
+    <button class="tab-btn" id="tab4" onclick="switchStep(4)">4. 货架位绑定 📦</button>
+    <button class="tab-btn" id="tab5" onclick="switchStep(5)">5. 60×40标签即扫即打 🏷️</button>
   </div>
 
   <!-- STEP 1: SKU基础库导入 -->
@@ -426,39 +412,11 @@
       <button class="btn-green" id="btnExportReport" onclick="exportDiffReport()" disabled>导出出入库对照盘点单 (Excel)</button>
     </div>
   </div>
-
-  <!-- STEP 4: 便携式放大标签打印 -->
+  
+  <!-- STEP 4: 货架位绑定 + 货架位标签打印 -->
   <div id="step4" class="card hidden">
     <div class="title">
-      <span>步骤四：扫码即打大号 SKU 标签 (便携打印专用)</span>
-      <label style="font-size:13px; font-weight:normal; cursor:pointer; color:var(--blue);">
-        <input type="checkbox" id="autoPrintToggle" checked> 扫码后自动唤起打印
-      </label>
-    </div>
-
-    <p style="font-size: 13px; color: var(--muted);">扫描商品上的小 SKU 标签后，系统将自动检索商品名称并生成放大版条形码，适配蓝牙/便携热敏打印机直接打印。</p>
-
-    <div class="scan-area">
-      <input type="text" id="printScanInput" class="scan-input" placeholder="请用扫码枪/PDA扫描小标签条码..." autocomplete="off">
-      <button class="btn-blue" onclick="handlePrintScan()">生成标签</button>
-    </div>
-
-    <div class="print-card-box">
-      <div id="printableArea" class="print-label">
-        <div id="labelSkuName" class="sku-name">等待扫描商品 SKU 条码...</div>
-        <svg id="barcodeCanvas"></svg>
-        <div id="labelSkuCode" class="sku-title">----</div>
-      </div>
-      <div style="margin-top: 16px;">
-        <button class="btn-green" style="padding:10px 24px; font-size:15px;" onclick="triggerPrint()">🖨️ 立即打印大标签</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- STEP 5: 货架位绑定 -->
-  <div id="step5" class="card hidden">
-    <div class="title">
-      <span>步骤五：SKU 批量绑定货架位</span>
+      <span>步骤四：SKU 批量绑定货架位</span>
       <span class="badge badge-blue" id="shelfBindStatusBadge">等待扫描商品</span>
     </div>
 
@@ -512,68 +470,79 @@
         </tbody>
       </table>
     </div>
-  </div>
 
-  <!-- STEP 6: 扫码查名与英文逗号分隔拼接文本导出 -->
-  <div id="step6" class="card hidden">
-    <div class="title">
-      <span>步骤六：SKU 扫码查名与文字拼接导出</span>
-      <label style="font-size:13px; font-weight:normal; cursor:pointer; color:var(--blue);">
-        <input type="checkbox" id="lookupSpeechToggle" checked> 扫码后自动语音播报商品名
-      </label>
-    </div>
-    <p style="font-size: 13px; color: var(--muted);">扫描或输入 SKU 条码，系统将实时拼接扫描结果。<b>查到商品名则使用名称，未查到则直接使用扫描条码</b>，每个结果之间以英文半角逗号（`,`）隔开。</p>
+    <!-- ===== 货架位标签打印 ===== -->
+    <div style="border-top: 2px dashed #cbd5e1; margin-top: 24px; padding-top: 16px;">
+      <div class="title">
+        <span>🏷️ 货架位标签打印 (60×40mm，固定格式 A01-01-01)</span>
+        <span class="badge badge-blue" id="shelfTotalBadge">共 0 个货架位</span>
+      </div>
+      <p style="font-size: 12px; color: var(--muted); margin: 0 0 10px;">
+        编号规则：<b>A01-01-01</b> = A排 · 01号客户 · 01号货架 · 第01层，客户号从 A01 依次排到 A100。标签含 CODE128 条码（内容就是货架位号）+ 大字货架位号。
+      </p>
 
-    <div class="scan-area">
-      <input type="text" id="lookupScanInput" class="scan-input" placeholder="请扫描或输入 SKU 条码..." autocomplete="off">
-      <button class="btn-blue" onclick="handleLookupScan()">查询 SKU</button>
-    </div>
-
-    <!-- 检索显示卡片 -->
-    <div id="lookupCard" class="lookup-card-box">
-      <div style="font-size: 13px; color: var(--muted); font-weight: bold;">扫码查询结果</div>
-      <div id="lookupSkuCode" class="lookup-sku-code">----</div>
-      <div id="lookupSkuName" class="lookup-sku-name">等待扫描商品 SKU 条形码...</div>
-      <div id="lookupShelfInfo" class="lookup-shelf-info">关联货架位：--</div>
-    </div>
-
-    <!-- 自动拼接文本框 -->
-    <div class="scan-text-output-box">
-      <div class="scan-text-output-title">
-        <span>📝 扫描结果拼接文本（英文逗号 `,` 分隔）：</span>
-        <div>
-          <button class="btn-blue" style="padding:4px 10px; font-size:12px;" onclick="copyScannedText()">📋 复制文本</button>
-          <button class="btn-red" style="padding:4px 10px; font-size:12px;" onclick="clearScannedText()">清空文本</button>
+      <div class="import-box">
+        <div style="font-weight:bold; font-size:13px; margin-bottom:8px; color:var(--blue);">⚙️ 货架位数量设置（可调，自动保存在本机）</div>
+        <div class="grid3">
+          <div><label class="mini-label">客户数 (A01 ~ A__，最大 100)</label><input type="number" id="shelfCfgCustomers" min="1" max="100" value="100" onchange="onShelfCfgChange()"></div>
+          <div><label class="mini-label">每客户货架数 (中间 01 ~ __)</label><input type="number" id="shelfCfgShelves" min="1" max="99" value="5" onchange="onShelfCfgChange()"></div>
+          <div><label class="mini-label">每货架层数 (最后 01 ~ __)</label><input type="number" id="shelfCfgLevels" min="1" max="99" value="5" onchange="onShelfCfgChange()"></div>
         </div>
       </div>
-      <textarea id="scannedTextOutput" rows="3" readonly placeholder="连续扫描商品后，这里将实时用英文逗号 (,) 隔开追加每个扫描结果..." style="font-size:14px; color:#3b0764; background:white; font-family: monospace; font-weight: bold;"></textarea>
-    </div>
 
-    <!-- 最近查询历史记录 -->
-    <div class="title" style="margin-top: 20px;">
-      <span>🕒 最近查询历史 (本页)</span>
-      <button class="btn-gray" style="padding: 4px 10px; font-size: 12px;" onclick="clearLookupHistory()">清空历史</button>
-    </div>
-    <div class="table-wrap">
-      <table>
-        <thead>
-          <tr><th>时间</th><th>SKU码</th><th>商品名称</th><th>货架位</th><th>状态</th></tr>
-        </thead>
-        <tbody id="lookupHistoryTable">
-          <tr><td colspan="5" style="text-align:center; color:var(--muted);">暂无查询记录</td></tr>
-        </tbody>
-      </table>
+      <div style="margin-bottom: 10px;">
+        <label class="mini-label">选择方式：</label>
+        <select id="shelfLabelMode" onchange="onShelfModeChange()">
+          <option value="single">单个货架位（下拉选择）</option>
+          <option value="range">连续范围（从 … 到 …）</option>
+          <option value="customer">整个客户（该客户所有货架/层）</option>
+          <option value="multi">多选（按住 Ctrl/Shift 或点选多个）</option>
+        </select>
+      </div>
+
+      <div id="shelfModeSingle" style="margin-bottom: 10px;">
+        <label class="mini-label">货架位：</label>
+        <select id="shelfSelSingle" onchange="onShelfSelectionChange()"></select>
+      </div>
+      <div id="shelfModeRange" class="grid2 hidden" style="margin-bottom: 10px;">
+        <div><label class="mini-label">从：</label><select id="shelfSelFrom" onchange="onShelfSelectionChange()"></select></div>
+        <div><label class="mini-label">到：</label><select id="shelfSelTo" onchange="onShelfSelectionChange()"></select></div>
+      </div>
+      <div id="shelfModeCustomer" class="hidden" style="margin-bottom: 10px;">
+        <label class="mini-label">客户排号：</label>
+        <select id="shelfSelCustomer" onchange="onShelfSelectionChange()"></select>
+      </div>
+      <div id="shelfModeMulti" class="hidden" style="margin-bottom: 10px;">
+        <label class="mini-label">货架位（可多选）：</label>
+        <select id="shelfSelMulti" multiple size="8" onchange="onShelfSelectionChange()" style="height:auto;"></select>
+      </div>
+
+      <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap; margin-bottom: 10px;">
+        <span class="badge badge-warn" id="shelfSelCountBadge">已选 0 张</span>
+        <label style="font-size:13px; font-weight:bold;">每个打印份数：</label>
+        <input type="number" id="shelfLabelQty" min="1" max="20" value="1" style="width:80px;">
+      </div>
+
+      <div class="print-card-box" style="background:#f1f5f9; margin-top: 0;">
+        <div style="font-size:12px; color:var(--muted); margin-bottom:8px; font-weight:bold;">📐 标签预览（60mm × 40mm，显示所选第一个）</div>
+        <canvas id="shelfLabelPreview" width="480" height="320" style="width:300px; max-width:100%; border:1px solid #111827; background:#fff;"></canvas>
+        <div style="margin-top: 14px; display:flex; gap:10px; flex-wrap:wrap; justify-content:center;">
+          <button class="btn-blue" style="padding:10px 20px; font-size:14px;" onclick="printShelfLabelsBT()">🔵 蓝牙打印所选货架位标签</button>
+          <button class="btn-green" style="padding:10px 20px; font-size:14px;" onclick="printShelfLabelsBrowser()">🖨️ 浏览器打印所选</button>
+        </div>
+        <div style="font-size:12px; color:var(--muted); margin-top:8px;">蓝牙打印需先点击页面右上角「🔵 连接蓝牙打印机」。</div>
+      </div>
     </div>
   </div>
 
-  <!-- STEP 7: 新增 60x40 汉印便携热敏打印机专属扫码直打页面 -->
-  <div id="step7" class="card hidden">
+  <!-- STEP 5: 60x40 汉印便携热敏打印机专属扫码直打页面 -->
+  <div id="step5" class="card hidden">
     <div class="title">
-      <span>步骤七：扫码直接打印 60×40 标签（汉印便携打印机专用）</span>
+      <span>步骤五：扫码直接打印 60×40 标签（汉印便携打印机专用）</span>
       <div style="display:flex; align-items:center; gap:12px;">
         <span class="badge badge-blue" id="hprtMatchCount">当前匹配库：0 条</span>
         <label style="font-size:13px; font-weight:normal; cursor:pointer; color:var(--green); font-weight:bold;">
-          <input type="checkbox" id="hprtAutoPrintToggle" checked> 扫码后自动弹出打印
+          <input type="checkbox" id="hprtAutoPrintToggle" checked> 扫码后自动打印
         </label>
       </div>
     </div>
@@ -591,7 +560,7 @@
         </div>
       </div>
       <p style="font-size: 12px; color: var(--muted); margin: 6px 0 0;">
-        支持 Excel / CSV 文件（自动识别表头：<b>数字条码 / 条形码 / SKU码</b> 与 <b>商品名称</b>）。汉印打印弹窗请在「更多设置」中将纸张设为 <b>60×40mm</b>、边距设为 <b>无</b>。
+        支持 Excel / CSV 文件（自动识别表头：<b>数字条码 / 条形码 / SKU码</b> 与 <b>商品名称</b>）。蓝牙直打：先点页面右上角「🔵 连接蓝牙打印机」；浏览器打印：弹窗请在「更多设置」中将纸张设为 <b>60×40mm</b>、边距设为 <b>无</b>。
       </p>
     </div>
 
@@ -614,8 +583,16 @@
         <div id="hprtLabelCode" class="hprt-code">----</div>
       </div>
 
-      <div style="margin-top: 16px; display:flex; gap:10px; flex-wrap:wrap; justify-content:center;">
+      <div style="margin-top: 16px; display:flex; gap:10px; flex-wrap:wrap; justify-content:center; align-items:center;">
+        <select id="hprtPrintMethod" style="width:auto;">
+          <option value="auto">打印方式：自动（已连蓝牙→蓝牙，否则浏览器）</option>
+          <option value="bt">仅蓝牙直打</option>
+          <option value="browser">仅浏览器打印</option>
+        </select>
+        <span style="font-size:13px; font-weight:bold;">份数</span>
+        <input type="number" id="hprtQty" min="1" max="99" value="1" style="width:70px;">
         <button class="btn-green" style="padding:10px 24px; font-size:15px;" onclick="triggerHprtPrint()">🖨️ 立即打印 60×40 标签</button>
+        <button class="btn-gray" style="padding:10px 16px; font-size:13px;" onclick="testHprtBtPrint()">🧪 蓝牙测试打印</button>
         <button class="btn-gray" style="padding:10px 16px; font-size:13px;" onclick="focusHprtInput()">🎯 重新锁定扫码框</button>
       </div>
     </div>
@@ -638,6 +615,9 @@
   </div>
 
 </div>
+
+<!-- 货架位标签浏览器打印专用容器（平时隐藏） -->
+<div id="shelfPrintArea"></div>
 
 <script>
 // Firebase 配置
@@ -690,12 +670,9 @@ let recentRecCode = null;
 let tempSkuList = []; 
 let html5QrcodeScanner = null;
 
-// 查询步骤 6 的历史记录与扫描文字数组
-let lookupHistory = [];
-let scannedTextArray = [];
-
-// 步骤 7 的打印历史记录
+// 步骤 5 的打印历史记录与当前标签
 let hprtPrintHistory = [];
+let hprtCurrent = null;
 
 auth.onAuthStateChanged(user => {
   if (user) {
@@ -816,8 +793,7 @@ function handleLogout() {
     auth.signOut();
   }
 }
-
-function saveData(cb) {
+  function saveData(cb) {
   const activeUid = targetUid || (currentUser ? currentUser.uid : null);
   if (activeUid) {
     db.ref(`users/${activeUid}/wms_data`).set(appData)
@@ -887,25 +863,20 @@ function playAudioNotice(type = 'ok') {
 }
 
 function switchStep(step) {
-  [1, 2, 3, 4, 5, 6, 7].forEach(i => {
+  [1, 2, 3, 4, 5].forEach(i => {
     document.getElementById(`step${i}`).classList.toggle('hidden', i !== step);
     document.getElementById(`tab${i}`).classList.toggle('active', i === step);
   });
 
-  if (step !== 5 && html5QrcodeScanner) {
+  if (step !== 4 && html5QrcodeScanner) {
     stopCamera();
   }
 
   if(step === 2) setTimeout(() => document.getElementById('shipScanInput').focus(), 100);
   if(step === 3 && appData.activeShipmentId) setTimeout(() => document.getElementById('receiveScanInput').focus(), 100);
-  if(step === 4) {
-    document.body.className = 'print-mode-step4';
-    setTimeout(() => document.getElementById('printScanInput').focus(), 100);
-  }
-  if(step === 5) setTimeout(() => document.getElementById('shelfScanInput').focus(), 100);
-  if(step === 6) setTimeout(() => document.getElementById('lookupScanInput').focus(), 100);
-  if(step === 7) {
-    document.body.className = 'print-mode-step7';
+  if(step === 4) setTimeout(() => document.getElementById('shelfScanInput').focus(), 100);
+  if(step === 5) {
+    document.body.className = 'print-mode-hprt';
     setTimeout(() => document.getElementById('hprtScanInput').focus(), 100);
   }
 }
@@ -1440,8 +1411,7 @@ function handleReceiveScan() {
 document.getElementById('receiveScanInput').addEventListener('keydown', e => {
   if (e.key === 'Enter') { e.preventDefault(); handleReceiveScan(); }
 });
-
-function updateRecQty(code, qty) {
+  function updateRecQty(code, qty) {
   const shipment = appData.shipmentHistory.find(s => s.id === appData.activeShipmentId);
   if (!shipment) return;
 
@@ -1566,56 +1536,7 @@ async function exportDiffReport() {
   showMsg('差异对照表导出成功！', 'ok');
 }
 
-// STEP 4: 标签即扫即打印逻辑
-function handlePrintScan() {
-  const input = document.getElementById('printScanInput');
-  const code = input.value.trim();
-  input.value = '';
-  input.focus();
-
-  if (!code) return;
-
-  const master = appData.masterSkuList.find(x => x.code === code);
-  const name = master ? master.name : '（未匹配到基础库名称）';
-
-  document.getElementById('labelSkuName').textContent = name;
-  document.getElementById('labelSkuCode').textContent = code;
-
-  try {
-    JsBarcode("#barcodeCanvas", code, {
-      format: "CODE128",
-      displayValue: false,
-      margin: 0,
-      width: 2.5,
-      height: 70
-    });
-    playAudioNotice('ok');
-    showMsg(`标签已生成: ${code}`, 'ok');
-
-    if (document.getElementById('autoPrintToggle').checked) {
-      setTimeout(() => triggerPrint(), 200);
-    }
-  } catch (err) {
-    showMsg('条码生成失败，请确认条码字符合规', 'bad');
-    playAudioNotice('bad');
-  }
-}
-
-document.getElementById('printScanInput').addEventListener('keydown', e => {
-  if (e.key === 'Enter') { e.preventDefault(); handlePrintScan(); }
-});
-
-function triggerPrint() {
-  const code = document.getElementById('labelSkuCode').textContent;
-  if (code === '----' || !code) {
-    showMsg('没有可打印的标签，请先扫码！', 'warn');
-    return;
-  }
-  document.body.className = 'print-mode-step4';
-  window.print();
-}
-
-// STEP 5: 货架位绑定模块
+// STEP 4: 货架位绑定模块
 function toggleScanMode() {
   const mode = document.querySelector('input[name="scanMode"]:checked').value;
   const cameraArea = document.getElementById('cameraArea');
@@ -1660,7 +1581,7 @@ function handleShelfInput(code) {
   input.value = '';
   if (!code) return;
 
-  const isShelfCode = /^(LOC|SHELF|[A-Z]-\d+)/i.test(code);
+  const isShelfCode = /^(LOC|SHELF|[A-Z]-\d+|[A-Z]\d{2,3}-\d{1,2}-\d{1,2})/i.test(code);
 
   if (isShelfCode && tempSkuList.length > 0) {
     document.getElementById('shelfCodeInput').value = code;
@@ -1668,14 +1589,28 @@ function handleShelfInput(code) {
     return;
   }
 
+  // 新格式货架位号（如 A01-01-01）但还没扫商品：提示错误，不当作 SKU 加入
+  if (/^[A-Z]\d{2,3}-\d{1,2}-\d{1,2}$/i.test(code) && tempSkuList.length === 0 && !appData.masterSkuList.some(x => x.code === code)) {
+    speakText("错误");
+    playAudioNotice('bad');
+    showMsg(`⚠️ [${code}] 是货架位号，请先扫描商品再扫货架位！`, 'warn');
+    if (document.querySelector('input[name="scanMode"]:checked').value === 'gun') input.focus();
+    return;
+  }
+
   if (tempSkuList.includes(code)) {
-    speakText("重复");
+    speakText("错误");
     playAudioNotice('bad');
     showMsg(`⚠️ SKU [${code}] 已存在于待绑定列表中！`, 'warn');
   } else {
     tempSkuList.push(code);
-    playAudioNotice('ok');
-    showMsg(`[已添加待绑定SKU] ${code}`, 'ok');
+    if (appData.masterSkuList.some(x => x.code === code)) {
+      playAudioNotice('ok'); speakText('完成');
+      showMsg(`[已添加待绑定SKU] ${code}`, 'ok');
+    } else {
+      playAudioNotice('bad'); speakText('错误');
+      showMsg(`⚠️ [${code}] 未在基础库中找到，已加入列表，请确认是否扫错`, 'warn');
+    }
     renderTempSkuList();
   }
 
@@ -1724,13 +1659,15 @@ function confirmBindShelf() {
   const shelfCode = document.getElementById('shelfCodeInput').value.trim();
   if (!shelfCode) {
     showMsg("请先输入或扫描货架位号！", "bad");
-    speakText("请输入货架号");
+    playAudioNotice('bad');
+    speakText("错误");
     return;
   }
 
   if (tempSkuList.length === 0) {
     showMsg("待绑定 SKU 列表为空，请先扫描商品！", "bad");
-    speakText("请先扫描商品");
+    playAudioNotice('bad');
+    speakText("错误");
     return;
   }
 
@@ -1747,7 +1684,8 @@ function confirmBindShelf() {
 
   saveData(() => {
     showMsg(`✅ 成功将 ${tempSkuList.length} 个 SKU 绑定到货架位 [${shelfCode}]！`, 'ok');
-    speakText("绑定成功");
+    playAudioNotice('ok');
+    speakText("完成");
     tempSkuList = [];
     document.getElementById('shelfCodeInput').value = '';
     renderTempSkuList();
@@ -1840,131 +1778,8 @@ async function exportShelfMapExcel() {
   showMsg("货架绑定表导出成功！", "ok");
 }
 
-// STEP 6: SKU 扫码速查名称与文本拼接导出
-function handleLookupScan() {
-  const input = document.getElementById('lookupScanInput');
-  const code = input.value.trim();
-  input.value = '';
-  input.focus();
-
-  if (!code) return;
-
-  const card = document.getElementById('lookupCard');
-  const codeEl = document.getElementById('lookupSkuCode');
-  const nameEl = document.getElementById('lookupSkuName');
-  const shelfEl = document.getElementById('lookupShelfInfo');
-
-  const master = appData.masterSkuList.find(x => x.code === code);
-  const shelves = appData.shelfMapping[code] ? appData.shelfMapping[code].join(', ') : '未绑定货架';
-
-  codeEl.textContent = code;
-
-  let isFound = false;
-  let textToAdd = '';
-  let displayHistoryName = '';
-
-  if (master) {
-    isFound = true;
-    textToAdd = master.name;
-    displayHistoryName = master.name;
-
-    nameEl.textContent = master.name;
-    nameEl.style.color = "var(--green)";
-    card.className = "lookup-card-box found";
-    playAudioNotice('ok');
-    showMsg(`查询成功：${master.name}`, 'ok');
-
-    if (document.getElementById('lookupSpeechToggle').checked) {
-      speakText(master.name);
-    }
-  } else {
-    isFound = false;
-    textToAdd = code;
-    displayHistoryName = "⚠️ 基础库未匹配（直接生成条码）";
-
-    nameEl.textContent = "⚠️ 基础库未匹配到此 SKU 名称";
-    nameEl.style.color = "var(--red)";
-    card.className = "lookup-card-box not-found";
-    playAudioNotice('bad');
-    showMsg(`未查到商品名，已自动生成条码 [${code}] 至拼接文本`, 'warn');
-
-    if (document.getElementById('lookupSpeechToggle').checked) {
-      speakText("未查到商品");
-    }
-  }
-
-  shelfEl.textContent = `关联货架位：${shelves}`;
-
-  scannedTextArray.push(textToAdd);
-  updateScannedTextOutput();
-
-  lookupHistory.unshift({
-    time: new Date().toLocaleTimeString(),
-    code,
-    name: displayHistoryName,
-    shelves,
-    found: isFound
-  });
-
-  renderLookupHistory();
-}
-
-document.getElementById('lookupScanInput').addEventListener('keydown', e => {
-  if (e.key === 'Enter') { e.preventDefault(); handleLookupScan(); }
-});
-
-function updateScannedTextOutput() {
-  const textOutput = document.getElementById('scannedTextOutput');
-  textOutput.value = scannedTextArray.join(',');
-}
-
-function copyScannedText() {
-  const textOutput = document.getElementById('scannedTextOutput');
-  if (!textOutput.value) {
-    showMsg('暂无可复制的文本内容！', 'warn');
-    return;
-  }
-  textOutput.select();
-  navigator.clipboard.writeText(textOutput.value).then(() => {
-    showMsg('✅ 拼接文本已成功复制到剪贴板！', 'ok');
-  }).catch(() => {
-    showMsg('复制失败，请手动选择复制', 'bad');
-  });
-}
-
-function clearScannedText() {
-  scannedTextArray = [];
-  updateScannedTextOutput();
-  showMsg('已清空扫描拼接文本', 'warn');
-}
-
-function renderLookupHistory() {
-  const tbody = document.getElementById('lookupHistoryTable');
-  if (lookupHistory.length === 0) {
-    tbody.innerHTML = `<tr><td colspan="5" style="text-align:center; color:var(--muted);">暂无查询记录</td></tr>`;
-    return;
-  }
-
-  tbody.innerHTML = lookupHistory.map(item => `
-    <tr>
-      <td style="color:var(--muted);">${item.time}</td>
-      <td><b>${item.code}</b></td>
-      <td>${item.name}</td>
-      <td>${item.shelves}</td>
-      <td>
-        ${item.found ? '<span class="badge badge-green">存在</span>' : '<span class="badge badge-warn">未找到(输出条码)</span>'}
-      </td>
-    </tr>
-  `).join('');
-}
-
-function clearLookupHistory() {
-  lookupHistory = [];
-  renderLookupHistory();
-}
-
 // ==========================================
-// STEP 7: 汉印 60x40 便携标签即扫即打专属逻辑
+// STEP 5: 汉印 60x40 便携标签即扫即打专属逻辑
 // ==========================================
 function importHprtExcel() {
   const fileInput = document.getElementById('hprtExcelFile');
@@ -2001,6 +1816,7 @@ function handleHprtScan(manualCode = null) {
 
   document.getElementById('hprtLabelName').textContent = name;
   document.getElementById('hprtLabelCode').textContent = code;
+  hprtCurrent = { code, name };
 
   try {
     JsBarcode("#hprtBarcodeCanvas", code, {
@@ -2044,16 +1860,43 @@ document.getElementById('hprtScanInput').addEventListener('keydown', e => {
   }
 });
 
-function triggerHprtPrint() {
+// 打印当前 60×40 标签：蓝牙直打 或 浏览器打印（按「打印方式」选择，自动模式=已连蓝牙则蓝牙，否则浏览器）
+async function triggerHprtPrint() {
   const code = document.getElementById('hprtLabelCode').textContent;
-  if (!code || code === '----') {
+  if (!hprtCurrent || !code || code === '----') {
     showMsg('请先用扫码枪扫描条形码！', 'warn');
     focusHprtInput();
     return;
   }
-  document.body.className = 'print-mode-step7';
+  const method = document.getElementById('hprtPrintMethod').value;
+  const useBt = method === 'bt' || (method === 'auto' && isBtReady());
+
+  if (useBt) {
+    const qty = clampInt(document.getElementById('hprtQty').value, 1, 99, 1);
+    let cv;
+    try {
+      cv = drawProductLabelCanvas(hprtCurrent.name, hprtCurrent.code);
+    } catch (e) {
+      playAudioNotice('bad');
+      showMsg('标签生成失败：' + e.message, 'bad');
+      return;
+    }
+    const ok = await printCanvasesBT([cv], qty);
+    if (ok) showMsg(`✅ 已蓝牙发送打印：${hprtCurrent.code} × ${qty}`, 'ok');
+    setTimeout(() => focusHprtInput(), 300);
+    return;
+  }
+
+  document.body.className = 'print-mode-hprt';
   window.print();
   setTimeout(() => focusHprtInput(), 300);
+}
+
+async function testHprtBtPrint() {
+  const cv = drawProductLabelCanvas("测试商品名称 - 汉印HM-A300E连接正常", "6900000000001");
+  const ok = await printCanvasesBT([cv], 1);
+  if (ok) showMsg('✅ 测试标签已发送到打印机', 'ok');
+  focusHprtInput();
 }
 
 function renderHprtHistory() {
@@ -2083,6 +1926,470 @@ function clearHprtHistory() {
   hprtPrintHistory = [];
   renderHprtHistory();
 }
+  // ==========================================
+// 提示：以下为 60×40 标签 / 货架位标签 共用的「蓝牙热敏打印机」模块
+// 移植自老版 sku-label 项目 (Web Bluetooth + CPCL 位图指令，汉印 HM-A300E)
+// ==========================================
+let btDevice = null;
+let btCharacteristic = null;
+let btPrintChain = Promise.resolve();
+
+function setBtStatus(connected, text) {
+  const el = document.getElementById('btStatus');
+  if (!el) return;
+  el.textContent = text;
+  el.className = 'db-status' + (connected ? ' online' : '');
+  const btn = document.getElementById('btnConnectBT');
+  if (btn) btn.textContent = connected ? '🔵 重新连接' : '🔵 连接蓝牙打印机';
+}
+
+function isBtReady() {
+  return !!(btCharacteristic && btDevice && btDevice.gatt && btDevice.gatt.connected);
+}
+
+async function setupBtChannel(device) {
+  const server = await device.gatt.connect();
+  const services = await server.getPrimaryServices();
+
+  // 遍历寻找可写特征值 (Write / WriteWithoutResponse)
+  let writeChar = null;
+  for (const service of services) {
+    const chars = await service.getCharacteristics();
+    for (const c of chars) {
+      if (c.properties.writeWithoutResponse || c.properties.write) {
+        writeChar = c;
+        break;
+      }
+    }
+    if (writeChar) break;
+  }
+  if (!writeChar) {
+    throw new Error("已连接设备，但未找到可写入打印数据的蓝牙通道");
+  }
+  btCharacteristic = writeChar;
+  setBtStatus(true, `🖨️ 已连: ${device.name || 'HM-A300E'}`);
+}
+
+async function connectBluetoothPrinter() {
+  try {
+    if (!navigator.bluetooth) {
+      alert("当前浏览器不支持 Web Bluetooth，请确保在 iPhone 上使用 Bluefy 浏览器打开本网页（电脑/安卓请用 Chrome 或 Edge，且需 https 访问）！");
+      return;
+    }
+    showMsg("正在搜索蓝牙打印机...", 'warn');
+    // 汉印及常见热敏打印机 BLE Service UUID 列表
+    const optionalServices = [
+      '49535343-fe7d-4ae5-8fa9-9fafd205e455', // 汉印/ISSC 常用透传服务
+      '000018f0-0000-1000-8000-00805f9b34fb', // 标准蓝牙打印服务
+      '0000ff00-0000-1000-8000-00805f9b34fb', // 常见国产打印机服务
+      'e7810a71-73ae-499d-8c15-faa9aef0c3f2'  // Star/通用BLE打印服务
+    ];
+
+    btDevice = await navigator.bluetooth.requestDevice({
+      acceptAllDevices: true,
+      optionalServices: optionalServices
+    });
+    btDevice.addEventListener('gattserverdisconnected', onBtDisconnected);
+    setBtStatus(false, `🖨️ 正在连接: ${btDevice.name || '未知设备'}...`);
+
+    await setupBtChannel(btDevice);
+    showMsg(`✅ 打印机连接成功 (${btDevice.name || 'HM-A300E'})`, 'ok');
+    playAudioNotice('ok');
+  } catch (error) {
+    btCharacteristic = null;
+    setBtStatus(false, '🖨️ 打印机：未连接');
+    playAudioNotice('bad');
+    showMsg(`蓝牙连接失败: ${error.message}`, 'bad');
+    if (!/User cancelled|cancelled the requestDevice/i.test(error.message || '')) {
+      alert("蓝牙连接未完成：" + error.message);
+    }
+  }
+}
+
+function onBtDisconnected() {
+  btCharacteristic = null;
+  setBtStatus(false, '🖨️ 打印机：已断开');
+  showMsg('打印机蓝牙已断开，请重新点击右上角连接', 'warn');
+}
+
+// 打印前确保已连接；设备断开但已授权过时，自动尝试重连一次
+async function ensureBtConnected() {
+  if (isBtReady()) return true;
+  if (btDevice) {
+    try {
+      await setupBtChannel(btDevice);
+      if (isBtReady()) return true;
+    } catch (e) { /* 重连失败，走下面提示 */ }
+  }
+  playAudioNotice('bad');
+  alert("请先点击页面右上角【🔵 连接蓝牙打印机】按钮连接打印机！");
+  return false;
+}
+
+// 将 Canvas (480x320) 转换为 CPCL 位图指令
+function canvasToCpclPayload(cv, copies) {
+  const W = cv.width;   // 480 (60mm)
+  const H = cv.height;  // 320 (40mm)
+  const imgData = cv.getContext('2d').getImageData(0, 0, W, H).data;
+  const bytesPerRow = Math.ceil(W / 8);
+  const bitmapBytes = new Uint8Array(bytesPerRow * H);
+
+  // 转换为 1-bit 黑白点阵 (CPCL CG指令: 1为黑点，0为白点)
+  for (let y = 0; y < H; y++) {
+    for (let x = 0; x < W; x++) {
+      const idx = (y * W + x) * 4;
+      const gray = 0.299 * imgData[idx] + 0.587 * imgData[idx + 1] + 0.114 * imgData[idx + 2];
+      if (gray < 160) {
+        bitmapBytes[y * bytesPerRow + (x >> 3)] |= (0x80 >> (x & 7));
+      }
+    }
+  }
+
+  // ! 0 200 200 <高度> <份数>
+  const encoder = new TextEncoder();
+  const header = encoder.encode(`! 0 200 200 ${H} ${copies}\r\nPAGE-WIDTH ${W}\r\nCG ${bytesPerRow} ${H} 0 0 `);
+  const footer = encoder.encode(`\r\nGAP-SENSE\r\nFORM\r\nPRINT\r\n`);
+
+  const fullPayload = new Uint8Array(header.length + bitmapBytes.length + footer.length);
+  fullPayload.set(header, 0);
+  fullPayload.set(bitmapBytes, header.length);
+  fullPayload.set(footer, header.length + bitmapBytes.length);
+  return fullPayload;
+}
+
+async function sendBtPayload(fullPayload) {
+  // BLE 分包发送（每次 100 字节，防止 iOS Bluefy 缓冲区溢出丢包）
+  const CHUNK_SIZE = 100;
+  for (let offset = 0; offset < fullPayload.length; offset += CHUNK_SIZE) {
+    const chunk = fullPayload.slice(offset, offset + CHUNK_SIZE);
+    if (btCharacteristic.properties.writeWithoutResponse) {
+      await btCharacteristic.writeValueWithoutResponse(chunk);
+    } else {
+      await btCharacteristic.writeValue(chunk);
+    }
+    // 极短间隔保证蓝牙稳定传输
+    await new Promise(r => setTimeout(r, 12));
+  }
+}
+
+// 依次蓝牙打印一组 canvas（排队串行，避免多张数据交错）；返回是否成功
+function printCanvasesBT(canvases, copies = 1) {
+  const job = btPrintChain.then(async () => {
+    if (!(await ensureBtConnected())) return false;
+    try {
+      for (let i = 0; i < canvases.length; i++) {
+        await sendBtPayload(canvasToCpclPayload(canvases[i], copies));
+        if (i < canvases.length - 1) await new Promise(r => setTimeout(r, 350));
+      }
+      return true;
+    } catch (err) {
+      playAudioNotice('bad');
+      showMsg(`打印发送异常: ${err.message}`, 'bad');
+      alert("打印失败：" + err.message);
+      return false;
+    }
+  });
+  btPrintChain = job.catch(() => {});
+  return job;
+}
+
+// ---------- 标签 Canvas 绘制（203DPI：60mm = 480px，40mm = 320px） ----------
+function newLabelCanvas() {
+  const cv = document.createElement('canvas');
+  cv.width = 480;
+  cv.height = 320;
+  const c = cv.getContext('2d');
+  c.fillStyle = '#FFFFFF';
+  c.fillRect(0, 0, 480, 320);
+  return cv;
+}
+
+// 生成 CODE128 条码 canvas：条宽取整数像素，尽量放大且不超过 maxW
+function makeBarcodeCanvas(text, maxW, height, displayValue, fontSize) {
+  const probe = document.createElement('canvas');
+  JsBarcode(probe, text, { format: "CODE128", width: 1, height: height, displayValue: false, margin: 0 });
+  const unit = Math.max(1, Math.min(3, Math.floor(maxW / probe.width)));
+  const bc = document.createElement('canvas');
+  JsBarcode(bc, text, {
+    format: "CODE128",
+    width: unit,
+    height: height,
+    displayValue: displayValue,
+    fontSize: fontSize || 24,
+    fontOptions: "bold",
+    textMargin: 4,
+    margin: 0,
+    background: "#ffffff",
+    lineColor: "#000000"
+  });
+  return bc;
+}
+
+function wrapLabelText(context, text, maxWidth, maxLines) {
+  const chars = text.split('');
+  const lines = [];
+  let currentLine = '';
+  for (let i = 0; i < chars.length; i++) {
+    const testLine = currentLine + chars[i];
+    if (context.measureText(testLine).width > maxWidth && currentLine !== '') {
+      lines.push(currentLine);
+      currentLine = chars[i];
+      if (lines.length >= maxLines) break;
+    } else {
+      currentLine = testLine;
+    }
+  }
+  if (lines.length < maxLines && currentLine) lines.push(currentLine);
+  return lines;
+}
+
+// 商品标签：顶部商品名（最多3行）+ 分割线 + 条码 + 条码数字（版式沿用老版）
+function drawProductLabelCanvas(productName, barcodeText) {
+  const W = 480;
+  const cv = newLabelCanvas();
+  const ctx = cv.getContext('2d');
+  ctx.fillStyle = '#000000';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'top';
+
+  let fontSize = 32;
+  if (productName.length > 14) fontSize = 28;
+  if (productName.length > 24) fontSize = 24;
+  ctx.font = `bold ${fontSize}px "PingFang SC", "Microsoft YaHei", sans-serif`;
+
+  const lines = wrapLabelText(ctx, productName, W - 32, 3);
+  const lineHeight = fontSize + 6;
+  const startY = lines.length === 1 ? 26 : (lines.length === 2 ? 18 : 12);
+  lines.forEach((line, idx) => ctx.fillText(line, W / 2, startY + idx * lineHeight));
+
+  const dividerY = 128;
+  ctx.strokeStyle = '#000000';
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.moveTo(20, dividerY);
+  ctx.lineTo(W - 20, dividerY);
+  ctx.stroke();
+
+  try {
+    const bc = makeBarcodeCanvas(barcodeText, W - 30, 105, true, 24);
+    const drawW = Math.min(bc.width, W - 30);
+    const drawH = bc.height * (drawW / bc.width);
+    ctx.drawImage(bc, (W - drawW) / 2, dividerY + 18, drawW, drawH);
+  } catch (err) {
+    // 条码含不支持字符时，直接打印大号文字
+    ctx.font = 'bold 28px monospace';
+    ctx.fillText(barcodeText, W / 2, 190);
+  }
+  return cv;
+}
+
+// 货架位标签：顶部说明 + 条码 + 大字货架位号
+function drawShelfLabelCanvas(shelfCode) {
+  const W = 480;
+  const cv = newLabelCanvas();
+  const ctx = cv.getContext('2d');
+  ctx.fillStyle = '#000000';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'top';
+
+  const m = /^([A-Z])(\d{2,3})-(\d{2})-(\d{2})$/.exec(shelfCode);
+  const desc = m ? `${m[1]}排 · ${m[2]}号客户 · ${m[3]}号货架 · 第${m[4]}层` : '货架位';
+  ctx.font = 'bold 26px "PingFang SC", "Microsoft YaHei", sans-serif';
+  ctx.fillText(desc, W / 2, 14);
+
+  try {
+    const bc = makeBarcodeCanvas(shelfCode, W - 40, 100, false);
+    const drawW = Math.min(bc.width, W - 40);
+    const drawH = bc.height * (drawW / bc.width);
+    ctx.drawImage(bc, (W - drawW) / 2, 54, drawW, drawH);
+  } catch (err) {}
+
+  // 大字货架位号：自适应字号，保证不超出
+  let size = 84;
+  ctx.font = `900 ${size}px Arial, "Helvetica Neue", sans-serif`;
+  while (ctx.measureText(shelfCode).width > W - 24 && size > 30) {
+    size -= 2;
+    ctx.font = `900 ${size}px Arial, "Helvetica Neue", sans-serif`;
+  }
+  ctx.fillText(shelfCode, W / 2, 190);
+  return cv;
+}
+
+// ==========================================
+// 货架位标签打印（A01-01-01 固定格式）
+// ==========================================
+const SHELF_CFG_KEY = 'warehouseShelfLabelCfg_v1';
+let shelfCfg = { customers: 100, shelves: 5, levels: 5 };
+let shelfCodes = [];
+
+function pad2(n) { return String(n).padStart(2, '0'); }
+
+function loadShelfCfg() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(SHELF_CFG_KEY) || 'null');
+    if (saved && saved.customers && saved.shelves && saved.levels) shelfCfg = saved;
+  } catch (e) {}
+  document.getElementById('shelfCfgCustomers').value = shelfCfg.customers;
+  document.getElementById('shelfCfgShelves').value = shelfCfg.shelves;
+  document.getElementById('shelfCfgLevels').value = shelfCfg.levels;
+}
+
+function clampInt(v, min, max, def) {
+  v = parseInt(v, 10);
+  if (isNaN(v)) v = def;
+  return Math.max(min, Math.min(max, v));
+}
+
+function onShelfCfgChange() {
+  const next = {
+    customers: clampInt(document.getElementById('shelfCfgCustomers').value, 1, 100, 100),
+    shelves: clampInt(document.getElementById('shelfCfgShelves').value, 1, 99, 5),
+    levels: clampInt(document.getElementById('shelfCfgLevels').value, 1, 99, 5)
+  };
+  if (next.customers * next.shelves * next.levels > 20000) {
+    showMsg('货架位总数超过 20000 个，请调小数量！', 'bad');
+    playAudioNotice('bad');
+    document.getElementById('shelfCfgCustomers').value = shelfCfg.customers;
+    document.getElementById('shelfCfgShelves').value = shelfCfg.shelves;
+    document.getElementById('shelfCfgLevels').value = shelfCfg.levels;
+    return;
+  }
+  shelfCfg = next;
+  document.getElementById('shelfCfgCustomers').value = next.customers;
+  document.getElementById('shelfCfgShelves').value = next.shelves;
+  document.getElementById('shelfCfgLevels').value = next.levels;
+  try { localStorage.setItem(SHELF_CFG_KEY, JSON.stringify(shelfCfg)); } catch (e) {}
+  rebuildShelfCodes();
+}
+
+function rebuildShelfCodes() {
+  shelfCodes = [];
+  for (let c = 1; c <= shelfCfg.customers; c++) {
+    for (let s = 1; s <= shelfCfg.shelves; s++) {
+      for (let l = 1; l <= shelfCfg.levels; l++) {
+        shelfCodes.push(`A${pad2(c)}-${pad2(s)}-${pad2(l)}`);
+      }
+    }
+  }
+  const opts = shelfCodes.map(code => `<option value="${code}">${code}</option>`).join('');
+  ['shelfSelSingle', 'shelfSelFrom', 'shelfSelTo', 'shelfSelMulti'].forEach(id => {
+    document.getElementById(id).innerHTML = opts;
+  });
+  document.getElementById('shelfSelTo').selectedIndex = shelfCodes.length - 1;
+  let custOpts = '';
+  for (let c = 1; c <= shelfCfg.customers; c++) {
+    custOpts += `<option value="A${pad2(c)}-">A${pad2(c)}（${c}号客户，共 ${shelfCfg.shelves * shelfCfg.levels} 个货架位）</option>`;
+  }
+  document.getElementById('shelfSelCustomer').innerHTML = custOpts;
+  document.getElementById('shelfTotalBadge').textContent = `共 ${shelfCodes.length} 个货架位`;
+  onShelfSelectionChange();
+}
+
+function onShelfModeChange() {
+  const mode = document.getElementById('shelfLabelMode').value;
+  document.getElementById('shelfModeSingle').classList.toggle('hidden', mode !== 'single');
+  document.getElementById('shelfModeRange').classList.toggle('hidden', mode !== 'range');
+  document.getElementById('shelfModeCustomer').classList.toggle('hidden', mode !== 'customer');
+  document.getElementById('shelfModeMulti').classList.toggle('hidden', mode !== 'multi');
+  onShelfSelectionChange();
+}
+
+function getSelectedShelfCodes() {
+  const mode = document.getElementById('shelfLabelMode').value;
+  if (mode === 'single') {
+    const v = document.getElementById('shelfSelSingle').value;
+    return v ? [v] : [];
+  }
+  if (mode === 'range') {
+    let a = document.getElementById('shelfSelFrom').selectedIndex;
+    let b = document.getElementById('shelfSelTo').selectedIndex;
+    if (a < 0 || b < 0) return [];
+    if (a > b) { const t = a; a = b; b = t; }
+    return shelfCodes.slice(a, b + 1);
+  }
+  if (mode === 'customer') {
+    const prefix = document.getElementById('shelfSelCustomer').value;
+    return prefix ? shelfCodes.filter(code => code.startsWith(prefix)) : [];
+  }
+  return Array.from(document.getElementById('shelfSelMulti').selectedOptions).map(o => o.value);
+}
+
+function onShelfSelectionChange() {
+  const codes = getSelectedShelfCodes();
+  document.getElementById('shelfSelCountBadge').textContent = `已选 ${codes.length} 张`;
+  const cv = document.getElementById('shelfLabelPreview');
+  const ctx = cv.getContext('2d');
+  ctx.fillStyle = '#fff';
+  ctx.fillRect(0, 0, cv.width, cv.height);
+  if (codes.length > 0) {
+    try { ctx.drawImage(drawShelfLabelCanvas(codes[0]), 0, 0); } catch (e) {}
+  }
+}
+
+function collectShelfLabelJob() {
+  const codes = getSelectedShelfCodes();
+  if (codes.length === 0) {
+    showMsg('请先选择要打印的货架位！', 'warn');
+    playAudioNotice('bad');
+    return null;
+  }
+  const qty = clampInt(document.getElementById('shelfLabelQty').value, 1, 20, 1);
+  if (codes.length * qty > 60 && !confirm(`本次将打印 ${codes.length * qty} 张标签，确定继续吗？`)) return null;
+  return { codes, qty };
+}
+
+async function printShelfLabelsBT() {
+  const job = collectShelfLabelJob();
+  if (!job) return;
+  let canvases;
+  try {
+    canvases = job.codes.map(code => drawShelfLabelCanvas(code));
+  } catch (e) {
+    playAudioNotice('bad');
+    showMsg('标签生成失败：' + e.message, 'bad');
+    return;
+  }
+  showMsg(`正在蓝牙打印 ${job.codes.length} 张货架位标签...`, 'warn');
+  const ok = await printCanvasesBT(canvases, job.qty);
+  if (ok) {
+    playAudioNotice('ok');
+    showMsg(`✅ 已发送 ${job.codes.length} 张货架位标签到打印机`, 'ok');
+  }
+}
+
+async function printShelfLabelsBrowser() {
+  const job = collectShelfLabelJob();
+  if (!job) return;
+  let html = '';
+  try {
+    job.codes.forEach(code => {
+      const url = drawShelfLabelCanvas(code).toDataURL('image/png');
+      for (let i = 0; i < job.qty; i++) {
+        html += `<div class="shelf-page"><img src="${url}" alt="${code}"></div>`;
+      }
+    });
+  } catch (e) {
+    playAudioNotice('bad');
+    showMsg('标签生成失败：' + e.message, 'bad');
+    return;
+  }
+  const area = document.getElementById('shelfPrintArea');
+  area.innerHTML = html;
+  await Promise.all(Array.from(area.querySelectorAll('img')).map(img => img.decode ? img.decode().catch(() => {}) : Promise.resolve()));
+  document.body.className = 'print-mode-shelf';
+  playAudioNotice('ok');
+  window.print();
+}
+
+window.addEventListener('afterprint', () => {
+  document.body.className = 'print-mode-hprt';
+  const area = document.getElementById('shelfPrintArea');
+  if (area) area.innerHTML = '';
+});
+
+document.getElementById('btnConnectBT').addEventListener('click', connectBluetoothPrinter);
+loadShelfCfg();
+rebuildShelfCodes();
 </script>
 </body>
 </html>
